@@ -9,7 +9,7 @@
 | Field | Details |
 |-------|---------|
 | **Organization** | Infotact Solutions |
-| **Project** | Advanced Generative AI Engineering — Project 2 |
+| **Project** | Advanced Generative AI Engineering — Project 3 |
 | **Domain** | Spatial Computing, Gaming & Generative 3D AI |
 | **Project Status** | Development Initiation |
 
@@ -109,6 +109,21 @@ PolyGen implements an end-to-end **text-to-3D pipeline**:
 - **GLTF** — JSON-based GLTF (for inspection/editing)
 
 ---
+
+## Observed Environment (P02-01)
+
+| Item | Value |
+|---|---|
+| GPU | NVIDIA GeForce RTX 2050 (laptop), 4096 MiB VRAM, WDDM |
+| Driver / CUDA (driver-reported) | 581.29 / 13.0 |
+| VRAM used at idle | ~1190 MiB (desktop apps) → ~2.5–2.9 GB free |
+| OS | Windows 11 Home Single Language, 10.0.26300 |
+| WSL | Version 2; default distro `docker-desktop` (Stopped); **no Ubuntu installed** |
+| Python (Windows) | 3.11.9 |
+| Node.js | 22.14.0 |
+| Git | 2.56.0.windows.2 |
+
+> Low VRAM (4 GB) and the missing WSL2 Ubuntu distro are the current Week-1 blockers. See `docs/` (to be added) and the prompt library for the full hardware profile.
 
 ## System Workflow
 
@@ -265,7 +280,11 @@ Build a working **web-based platform** that:
 
 ## Development Status
 
-> **This repository is being initialized.** Actual model integration, pipeline implementation, and frontend development are **pending**. No features are marked as completed at this stage.
+> **Week 1 — Environment verification in progress.** Repository audit (P01-01) and hardware/GPU profiling (P02-01) completed. No application code or model integration yet.
+>
+> Observed environment: NVIDIA GeForce RTX 2050 (4 GB VRAM, driver 581.29, CUDA 13.0), Windows 11 Home Single Language (10.0.26300), WSL2 (no Ubuntu distro installed yet — blocker), Python 3.11.9, Node.js 22.14.0. VRAM headroom is low (~2.5–2.9 GB free at idle); model selection (OD-02) must be validated against this constraint. WSL2 Ubuntu install and model research (P03-01/P03-02) are the next steps.
+>
+> Actual model integration, pipeline implementation, and frontend development are **pending**.
 
 ---
 

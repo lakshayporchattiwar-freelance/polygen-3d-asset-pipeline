@@ -1,0 +1,74 @@
+
+/* Model Information Panel */
+
+.model-info-panel {
+  width: 100%;
+  padding: 20px;
+  margin-top: 16px;
+  box-sizing: border-box;
+  background: #171e30;
+  border: 1px solid #303b52;
+  border-radius: 12px;
+  color: #f1f5f9;
+}
+
+.model-info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.model-info-header h3 {
+  margin: 0 0 5px;
+  font-size: 18px;
+}
+
+.model-info-header p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.model-format-badge {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #312e81;
+  color: #c7d2fe;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.model-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.model-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px;
+  background: #202a40;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.model-info-label {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.model-info-value {
+  color: #e2e8f0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 500px) {
+  .model-info-grid {
+    grid-template-columns: 1fr;
+  }
+}

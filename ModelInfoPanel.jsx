@@ -1,5 +1,5 @@
 
-import React from "react";
+import "./ModelInfoPanel.css";
 
 const ModelInfoPanel = ({
   modelName = "Generated Model",

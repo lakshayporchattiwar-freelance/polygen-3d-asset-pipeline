@@ -10,21 +10,19 @@
 | Project | Advanced Generative AI Engineering — Project 3 |
 | Domain | Spatial Computing, Gaming & Generative 3D AI |
 | Team | Lakshay & Archita |
-| Project Status | Frontend Development & Integration in Progress |
-
----
+| Project Status | Frontend Development in Progress |
 
 ## 1. Project Overview
 
-**PolyGen** is an AI-powered platform designed to convert natural-language descriptions into usable 3D assets.
+PolyGen is an AI-powered platform designed to transform natural-language descriptions into usable 3D assets.
 
-Users enter a text prompt describing an object, and the platform is designed to generate an optimized, textured, downloadable 3D model. Generated assets are intended for use in games, simulations, AR/VR applications, and other 3D workflows.
+Users describe an object through a text prompt. The platform is designed to generate a 3D model, provide an interactive browser-based preview, display model information, and support GLB/GLTF downloads.
 
-The application combines a React-based frontend, interactive 3D visualization using Three.js, and a Python FastAPI backend with generative AI models.
+The project combines React, Three.js, React Three Fiber, Python, FastAPI, and generative 3D AI technologies.
 
 ## 2. Problem Statement
 
-Traditional 3D asset creation requires specialized knowledge and time-consuming workflows, including:
+Traditional 3D asset creation requires specialized knowledge and time-consuming processes, including:
 
 - Manual 3D modeling and sculpting
 - Geometry and mesh creation
@@ -33,22 +31,20 @@ Traditional 3D asset creation requires specialized knowledge and time-consuming 
 - Polygon optimization
 - GLB/GLTF export
 
-PolyGen aims to simplify this process by providing a unified text-to-3D generation and visualization platform.
+PolyGen aims to simplify these processes through an integrated text-to-3D generation platform.
 
-## 3. Proposed Solution
+## 3. Proposed Workflow
 
-The proposed PolyGen workflow consists of:
-
-1. **Prompt Input:** Users enter a natural-language description.
-2. **Prompt Processing:** The prompt is prepared for the generation engine.
-3. **3D Generation:** The AI engine generates the 3D geometry.
-4. **Texture Synthesis:** Textures and materials are applied.
-5. **Mesh Processing:** Generated geometry is validated and cleaned.
-6. **Optimization:** Polygon reduction and other optimization operations are performed.
-7. **Material Configuration:** PBR materials are configured.
-8. **Export:** The model is exported in GLB/GLTF format.
-9. **3D Preview:** Users inspect the model in an interactive browser-based viewer.
-10. **Download:** Users download the generated 3D asset.
+1. User enters a natural-language prompt.
+2. The prompt is processed by the backend.
+3. A generative AI model creates 3D geometry.
+4. Textures and materials are generated or applied.
+5. The mesh is cleaned and validated.
+6. Geometry is optimized.
+7. PBR materials are configured.
+8. The model is exported as GLB/GLTF.
+9. The frontend displays the generated model.
+10. The user previews and downloads the asset.
 
 ## 4. Technology Stack
 
@@ -56,20 +52,20 @@ The proposed PolyGen workflow consists of:
 
 | Technology | Purpose |
 |---|---|
-| React.js | Component-based frontend development |
-| JavaScript (ES6+) | Frontend functionality |
+| React.js | Component-based UI development |
+| JavaScript ES6+ | Frontend functionality |
+| Vite | Development server and build tooling |
 | Three.js | 3D graphics rendering |
-| React Three Fiber | React renderer for Three.js |
-| @react-three/drei | 3D helpers, environment and controls |
+| React Three Fiber | React integration for Three.js |
+| @react-three/drei | 3D controls and helper components |
 | CSS3 | Styling and responsive layouts |
-| Vite | Frontend development and build tooling |
 
 ### Backend
 
 | Technology | Purpose |
 |---|---|
 | Python | Backend development |
-| FastAPI | REST API and generation endpoints |
+| FastAPI | API development and integration |
 
 ### Generative AI Candidates
 
@@ -78,7 +74,7 @@ The proposed PolyGen workflow consists of:
 - Tencent Hunyuan3D
 - TripoSR (image-to-3D workflow)
 
-**Note:** Model selection and hardware compatibility testing are ongoing. These candidates should not be considered integrated until implementation and testing are completed.
+**Note:** These are candidate technologies. Model selection and hardware compatibility testing are required before claiming integration.
 
 ### 3D Processing
 
@@ -88,81 +84,65 @@ The proposed PolyGen workflow consists of:
 
 ### Output Formats
 
-- GLB — preferred binary 3D asset format
-- GLTF — JSON-based 3D asset format
+- GLB — Binary GLTF format
+- GLTF — JSON-based 3D format
 
----
+## 5. Frontend Development
 
-## 5. Frontend Development — Archita
+**Developer:** Archita  
+**Role:** Frontend Developer & 3D Visualization Engineer  
+**Git Branch:** `archita`
 
-**Role: Frontend Developer & 3D Visualization Engineer**
+The frontend is designed using a reusable React component architecture.
 
-The frontend is responsible for providing an intuitive interface through which users can enter prompts, monitor generation progress, preview generated models, inspect model information, and download 3D assets.
-
-### 5.1 Prompt Input Component — `PromptPanel.jsx`
-
-Provides the user interface for entering natural-language descriptions of 3D objects.
+### 5.1 Prompt Input — `PromptPanel.jsx`
 
 Features:
 
-- Text prompt input
+- Natural-language prompt input
 - Prompt validation
 - Sample prompt suggestions
 - Quality selection interface
-- Generate action through a parent callback
+- Generate callback
 
-### 5.2 Generation Status Component — `GenerationStatus.jsx`
-
-Displays the current state of the 3D generation process.
+### 5.2 Generation Status — `GenerationStatus.jsx`
 
 Features:
 
-- Idle state
-- Queued state
-- Processing state
-- Completed state
-- Failed state
+- Idle, queued, processing, completed, and failed states
 - Generation progress display
 - Retry callback
 - Preview and download actions
 
-The component receives generation state and related callbacks from its parent component.
+The component receives generation status and callbacks from its parent component.
 
 ### 5.3 Interactive 3D Viewer — `ModelViewer.jsx`
 
-Provides browser-based visualization of generated 3D models using Three.js and React Three Fiber.
+Built using Three.js, React Three Fiber, and Drei.
 
 Features:
 
 - GLB/GLTF model loading
-- Interactive model rotation
+- Interactive rotation
 - Zoom and pan controls
 - OrbitControls integration
 - Studio environment and lighting
 - Loading state
-- Real-time 3D preview
 
-Required packages:
+### 5.4 Viewer Toolbar — `ModelToolbar.jsx`
 
-```bash
-npm install three @react-three/fiber @react-three/drei
-```
-
-### 5.4 3D Viewer Toolbar — `ModelToolbar.jsx`
-
-Provides additional controls for interacting with the 3D viewer.
+Provides controls for interacting with the 3D viewer.
 
 Features:
 
 - Reset camera view
-- Toggle automatic model rotation
-- Show or hide the grid
-- Download the GLB model
-- Disabled download state when no model is available
+- Toggle automatic rotation
+- Toggle grid visibility
+- Download GLB model
 
-### 5.5 Model Information Panel — `ModelInfoPanel.jsx`
+### 5.5 Model Information — `ModelInfoPanel.jsx`
 
-Displays relevant information about the generated 3D asset.
+Displays information about the generated 3D asset.
 
 Information fields:
 
@@ -172,27 +152,35 @@ Information fields:
 - Model dimensions
 - Polygon count
 
-The component accepts metadata through props so that actual model information can be supplied by the parent component.
+The component accepts metadata through React props.
 
-### 5.6 Responsive Styling — `ModelToolbar.css`
+### 5.6 Empty Preview State — `ModelEmptyState.jsx`
 
-Provides styling for the viewer toolbar and model information panel.
+Displays a placeholder interface before a 3D model is available.
 
 Features:
 
+- Empty preview message
+- Text-to-3D feature highlights
+- Generate action callback
+- Generation button disabled state
 - Responsive layout
-- Button hover effects
-- Active and disabled button states
-- Mobile-friendly design
+
+This component improves the initial user experience by explaining what will appear in the preview area before a model is generated.
+
+### 5.7 Responsive Styling
+
+The frontend includes responsive styling for the viewer toolbar, model information panel, and empty preview state.
+
+Features:
+
+- Flexible layouts
+- Hover and active button states
+- Disabled button states
+- Mobile-friendly arrangements
 - Consistent dark-themed interface
 
-**Note:** The model information panel styles are currently included in the shared stylesheet. They can be moved into a separate CSS file as the frontend structure evolves.
-
----
-
 ## 6. Frontend Architecture
-
-The frontend follows a reusable, component-based React architecture.
 
 ```text
 React Application
@@ -200,86 +188,80 @@ React Application
        v
 Dashboard / Main Page
        |
-       +----------------------+
-       |                      |
-       v                      v
- PromptPanel          GenerationStatus
-       |                      |
-       v                      v
- User Prompt             Progress State
-       |                      |
-       +----------+-----------+
-                  |
-                  v
-          Backend API Layer
-                  |
-                  v
-          Generated Model URL
-                  |
-                  v
-             ModelViewer
-                  |
-          +-------+--------+
-          |                |
-          v                v
-     ModelToolbar    ModelInfoPanel
-          |                |
-          v                v
-   Viewer Controls    Model Metadata
-          |
-          v
-      GLB Download
+       +------------------------+
+       |                        |
+       v                        v
+  PromptPanel             ModelEmptyState
+       |
+       v
+  Generate Callback
+       |
+       v
+  GenerationStatus
+       |
+       v
+  Backend API Integration
+       |
+       v
+  Generated Model URL
+       |
+       v
+   ModelViewer
+       |
+       +-----------------------+
+       |                       |
+       v                       v
+ ModelToolbar            ModelInfoPanel
+       |
+       v
+ Camera / Grid / Rotation
+       |
+       v
+    GLB Download
 ```
 
-This architecture separates prompt input, generation status, model visualization, viewer controls, and model information into reusable components.
+The application separates prompt entry, generation status, 3D visualization, viewer controls, and model metadata into reusable components.
 
----
+## 7. 3D Visualization
 
-## 7. Interactive 3D Viewer
+The 3D viewer is designed to provide browser-based inspection of generated models.
 
-The 3D viewer is one of the primary frontend modules of PolyGen.
+Supported functionality includes:
 
-It is designed to support:
+- GLB/GLTF model loading
+- Model rotation
+- Zoom and pan
+- Camera reset
+- Automatic rotation control
+- Grid visibility control
+- Studio environment and lighting
+- Model preview
+- GLB download
 
-- Loading generated `.glb` and `.gltf` models
-- Rotating models through mouse interaction
-- Zooming in and out
-- Panning around the model
-- Resetting the camera
-- Automatic rotation
-- Grid visibility controls
-- Studio lighting and environment rendering
-- Downloading the generated GLB asset
+Required dependencies:
 
-The viewer uses:
+```bash
+npm install three @react-three/fiber @react-three/drei
+```
 
-- Three.js for 3D rendering
-- React Three Fiber for React integration
-- Drei for controls and environment helpers
+## 8. Frontend–Backend Integration
 
----
-
-## 8. Frontend and Backend Integration
-
-The frontend is designed to communicate with the FastAPI backend.
-
-Expected integration workflow:
+The planned integration workflow is:
 
 1. User enters a prompt.
-2. React frontend sends the prompt to the backend.
-3. Backend starts the 3D generation task.
-4. Frontend receives generation status and progress information.
-5. Backend provides the generated model URL when processing is complete.
-6. Frontend passes the model URL to the 3D viewer.
-7. The user previews and downloads the generated model.
+2. React submits the prompt to the FastAPI backend.
+3. Backend starts the generation process.
+4. Frontend receives the job ID and status.
+5. Frontend updates the generation progress.
+6. Backend returns the generated model URL.
+7. React passes the URL to the 3D viewer.
+8. User previews and downloads the model.
 
-**Integration status:** Frontend components provide callback-based interfaces. Actual API requests, job polling, and end-to-end integration must be connected and tested with the backend before being considered complete.
-
----
+**Integration status:** The frontend components expose callbacks and props for integration. Actual API requests, status polling, and complete end-to-end functionality must be verified against the backend implementation.
 
 ## 9. Project Structure
 
-The frontend components are organized as reusable modules.
+The following is a reference structure. Actual repository paths may differ.
 
 ```text
 polygen-3d-asset-pipeline/
@@ -292,27 +274,19 @@ polygen-3d-asset-pipeline/
 │   │   │   ├── ModelViewer.jsx
 │   │   │   ├── ModelToolbar.jsx
 │   │   │   ├── ModelInfoPanel.jsx
+│   │   │   ├── ModelEmptyState.jsx
 │   │   │   └── ModelToolbar.css
 │   │   │
 │   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── ...
+│   │   └── main.jsx
 │   │
 │   ├── package.json
 │   └── index.html
 │
 ├── backend/
-│   └── ...
-│
 ├── docs/
-│   └── ...
-│
 └── README.md
 ```
-
-*This is a reference structure. Adjust the paths to match the actual repository layout.*
-
----
 
 ## 10. Installation and Setup
 
@@ -324,72 +298,39 @@ polygen-3d-asset-pipeline/
 - Git
 - VS Code
 
-### Frontend Setup
-
-Navigate to the frontend directory:
+### Frontend
 
 ```bash
 cd frontend
-```
-
-Install dependencies:
-
-```bash
 npm install
-```
-
-Install 3D visualization dependencies:
-
-```bash
 npm install three @react-three/fiber @react-three/drei
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Open the local URL displayed in the terminal, usually:
+Open the local URL displayed in the terminal, usually `http://localhost:5173`.
 
-```text
-http://localhost:5173
-```
+### Backend
 
-### Backend Setup
+Backend commands depend on the actual FastAPI entry point and requirements file.
 
-Backend setup depends on the FastAPI implementation and its requirements file.
-
-Typical commands:
+Typical setup:
 
 ```bash
 cd backend
 python -m venv venv
-```
-
-Activate the environment on Windows:
-
-```bash
 venv\Scripts\activate
-```
-
-Install dependencies if `requirements.txt` is available:
-
-```bash
 pip install -r requirements.txt
 ```
 
-Start the FastAPI server if the application entry point is `main.py`:
+If the application entry point is `main.py`:
 
 ```bash
 uvicorn main:app --reload
 ```
 
----
-
 ## 11. Hardware and Development Environment
 
-Observed environment (P02-01):
+Observed environment from hardware profiling:
 
 | Item | Value |
 |---|---|
@@ -402,20 +343,16 @@ Observed environment (P02-01):
 | Node.js | 22.14.0 |
 | Git | 2.56.0.windows.2 |
 | WSL | Version 2 |
-| Ubuntu Distribution | Not installed at time of profiling |
+| Ubuntu Distribution | Not installed at profiling time |
 
-**Hardware consideration:** Available VRAM is limited, with approximately 2.5–2.9 GB free at idle during profiling. Generative model selection must account for this limitation.
-
----
+Available VRAM is limited. Generative model selection must account for hardware compatibility and memory requirements.
 
 ## 12. Team Responsibilities
 
-| Developer | Branch | Responsibility |
+| Developer | Branch | Responsibilities |
 |---|---|---|
 | Lakshay | `lakshay` | AI Engineering, Backend, Mesh Processing, Model Integration |
 | Archita | `archita` | React Frontend, Three.js, 3D Visualization, UI Integration |
-
----
 
 ## 13. Git Workflow
 
@@ -427,31 +364,31 @@ The project uses separate development branches.
 | `lakshay` | Backend and AI development |
 | `archita` | Frontend and 3D visualization development |
 
-### Switch to your branch
+Switch to the frontend branch:
 
 ```bash
 git switch archita
 ```
 
-### Pull the latest changes
+Pull the latest updates:
 
 ```bash
 git pull origin archita
 ```
 
-### Stage your changes
+Stage changes:
 
 ```bash
 git add .
 ```
 
-### Commit your changes
+Commit changes:
 
 ```bash
 git commit -m "feat: describe your changes"
 ```
 
-### Push your branch
+Push changes:
 
 ```bash
 git push origin archita
@@ -459,33 +396,29 @@ git push origin archita
 
 ### Pull Request Workflow
 
-1. Complete your work on your assigned branch.
-2. Commit and push changes to GitHub.
-3. Create a Pull Request from `archita` into `main`.
-4. Request code review.
-5. Merge after approval.
+1. Push completed work to the assigned branch.
+2. Open a Pull Request from `archita` into `main`.
+3. Request review from the other developer.
+4. Merge after approval.
 
-**Important:** Do not push unfinished work directly to `main`.
-
----
+Do not push unfinished changes directly to `main`.
 
 ## 14. Development Roadmap
 
 ### Week 1 — Foundation
 
-- Environment setup and verification
-- GPU and hardware profiling
-- AI model research
-- React frontend foundation
+- Environment setup
+- GPU profiling and model research
+- React project foundation
 - Initial 3D viewer setup
 
 ### Week 2 — Core Pipeline
 
 - Prompt input interface
-- Generation status component
+- Generation status interface
 - FastAPI integration
 - Model loading and preview
-- Texture generation and UV mapping
+- Texture and UV workflow
 
 ### Week 3 — Visualization and Optimization
 
@@ -494,49 +427,49 @@ git push origin archita
 - Lighting and material improvements
 - Model information display
 - Mesh optimization integration
-- Responsive frontend improvements
+- Responsive UI improvements
 
 ### Week 4 — Production Readiness
 
 - GLB/GLTF export integration
 - Download functionality
-- Frontend-backend integration testing
+- End-to-end testing
 - Performance optimization
-- UI testing and bug fixes
 - Documentation and final polishing
-
----
 
 ## 15. Current Development Status
 
-### Frontend Progress
+### Frontend Components Developed
 
-The frontend component development includes:
+- PromptPanel.jsx
+- GenerationStatus.jsx
+- ModelViewer.jsx
+- ModelToolbar.jsx
+- ModelInfoPanel.jsx
+- ModelEmptyState.jsx
 
+### Frontend Work
+
+- Reusable React components
 - Prompt input interface
-- Generation status and progress UI
-- Interactive GLB/GLTF model viewer
-- Camera reset and viewer toolbar
-- Automatic rotation and grid controls
-- GLB download action
-- Model information panel
-- Responsive toolbar styling
+- Generation status interface
+- Interactive 3D viewer
+- Camera and viewer controls
+- Model information display
+- Empty preview state
+- Responsive component styling
 
-### Remaining Work
+### Remaining Tasks
 
-- Connect frontend components into the complete dashboard.
+- Verify all components are integrated into the main dashboard.
 - Connect prompt submission to the FastAPI backend.
-- Implement and test actual generation status updates.
-- Connect generated model URLs to the viewer.
+- Implement and test generation status updates.
+- Connect backend-generated model URLs to the viewer.
 - Validate real model metadata.
-- Test GLB/GLTF downloads using backend-generated assets.
+- Test generated GLB/GLTF downloads.
 - Complete end-to-end integration testing.
 
-### Backend and AI Progress
-
-The generative AI model selection, backend pipeline, texture synthesis, and mesh optimization must be validated separately. The project brief identifies these as development tasks; frontend components alone do not establish that the complete generation pipeline is operational.
-
----
+**Important:** Component development does not by itself establish that the complete AI generation pipeline or backend integration is operational.
 
 ## 16. Repository Safety Guidelines
 
@@ -547,10 +480,8 @@ The generative AI model selection, backend pipeline, texture synthesis, and mesh
 - Do not delete project branches.
 - Do not overwrite existing code without checking it.
 - Do not modify unrelated files.
-- Do not push unfinished application code directly to `main`.
+- Do not push unfinished code directly to `main`.
 - Use Pull Requests for integration into `main`.
-
----
 
 ## 17. Project Goals
 
@@ -561,9 +492,7 @@ PolyGen aims to deliver a web-based platform that:
 3. Applies textures and PBR materials.
 4. Optimizes 3D meshes.
 5. Provides interactive browser-based 3D visualization.
-6. Supports GLB/GLTF model downloads.
-
----
+6. Supports one-click GLB/GLTF downloads.
 
 ## 18. License
 

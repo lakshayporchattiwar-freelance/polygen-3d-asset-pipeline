@@ -1,0 +1,122 @@
+# P12-03 — End-to-end, recovery, regression and performance testing, QA report and release readiness
+
+**Category:** Testing and Quality Assurance · **Type:** test
+
+## 1. Purpose
+Run end-to-end, error-recovery, regression and performance tests and assemble an honest QA and release-readiness report.
+
+## 2. When to Use
+Before demos, at each milestone and before release.
+
+## 3. Responsible Developer
+Lakshay.
+
+## 4. Required Inputs
+- Test environment
+- Standard prompts
+- Previous results
+
+## 5. Prerequisites
+- P10-03 and P12-01 completed
+- `prompt-library/00-LAKSHAY-MASTER-CONTEXT.md` attached or pasted alongside this prompt.
+
+## 6. Complete Copy-Ready Prompt
+
+```text
+ROLE
+You are acting as: QA Architect and Python test engineer, assisting Lakshay on the PolyGen project.
+
+POLYGEN CONTEXT
+PolyGen (Generative Text-to-3D Asset Pipeline, Infotact Solutions) converts a natural-language prompt into a textured, optimized, downloadable GLB 3D asset with a browser preview. Real 3D geometry is required, not a 2D image. I am Lakshay: Project Lead, AI Engineer, Python Backend Developer and 3D Processing Engineer (branch `lakshay`). Archita owns the React/Three.js frontend and viewer (branch `archita`); I never do that work, but I own the backend side of the API contract and integration. Stack: Python (3.10 initial), FastAPI, Uvicorn, Pydantic, python-dotenv; Supabase PostgreSQL (selected); Supabase Auth and Storage only if configured and approved; Trimesh, Open3D, Blender or other UV tools, QEM decimation, GLB/GLTF export. Candidate models (not confirmed integrations): Microsoft TRELLIS, OpenAI Shap-E, Tencent Hunyuan3D, TripoSR (image-to-3D only). Environment: Windows 11, local NVIDIA GPU, WSL2 Ubuntu (proposed), VS Code, Git, GitHub. The GPU model and VRAM are UNKNOWN until observed; never assume a model fits. Job states: queued, processing, optimizing, completed, failed. Tables: profiles, generation_jobs, generated_assets, asset_files, generation_metrics. Authoritative sources, in order: actual code and configuration, then engineering documents in docs/, then prompt-library/00-LAKSHAY-MASTER-CONTEXT.md. If information is missing, report it as Unknown.
+
+OBJECTIVE
+Execute the test matrix, record actual results, and judge readiness against the release checklist.
+
+FILES TO INSPECT FIRST (if they exist; names may differ)
+- docs/09-QA-AND-TEST-PLAN.md (matrix and checklist)
+- docs/07-SECURITY-AND-VULNERABILITY-TESTING.md
+- benchmark results
+
+MANDATORY REPOSITORY INSPECTION
+1. Inspect the current repository structure.
+2. Check the current Git branch (expected: lakshay) and run git status.
+3. Read the relevant documentation listed above.
+4. Read the existing source files that relate to this task.
+5. Identify existing implementations; do not duplicate them.
+6. Understand dependencies and configuration before editing anything.
+7. If the repository differs from the documents, trust the repository and report the difference.
+
+TASK INSTRUCTIONS
+1. Run E2E for the five standard prompts; force failures (inference error, OOM, timeout, restart) and verify recovery.
+2. Run the regression suite and compare with previous results.
+3. Measure timing and VRAM across repeated jobs; report medians.
+4. Fill the Actual Result and Status columns of the matrix with observed outcomes; leave Not run where not run.
+5. Evaluate every release checklist item as Met, Not met or Not verified with evidence; recommend go/no-go.
+
+SCOPE BOUNDARY
+- This is Lakshay's AI/backend/3D/database/integration work. Do not write React components, Three.js/React Three Fiber viewer code or other frontend implementation (Archita's work). You may specify, test and document the backend side of the API contract.
+
+CODE QUALITY RULES
+- Preserve working code; avoid unnecessary refactoring; follow the existing architecture.
+- Use meaningful names, type hints where appropriate, appropriate error handling and consistent logging.
+- Avoid unnecessary dependencies; keep functions small and reusable; do not create duplicate implementations.
+
+GIT SAFETY
+- Work on the correct branch; never switch branches without asking.
+- Never force-push, delete branches, rewrite shared history or overwrite other developers' changes.
+- Never commit secrets; never push automatically; never merge without my explicit authorization.
+
+AI MODEL SAFETY
+- Verify model compatibility before installation using official repositories, model cards and documentation.
+- Verify CUDA/PyTorch compatibility and available VRAM from observed output; check licenses.
+- Avoid unnecessary checkpoint downloads; do not assume any model is already integrated.
+- Report hardware limitations honestly; mark anything unverified as Unknown.
+
+TESTING AND VERIFICATION REQUIREMENTS
+- Run the relevant tests or commands where it is safe, and show the real output.
+- If something cannot be run (no GPU, no credentials, no network), say it was NOT verified.
+- Do not weaken tests or assertions to obtain a pass.
+
+EXPECTED OUTPUTS
+- Filled test matrix
+- QA report
+- Release readiness assessment
+
+ACCEPTANCE CRITERIA
+- No result is invented
+- Open defects listed with severity
+- Go/no-go is justified by evidence
+
+COMPLETION REPORT
+At the end, give a completion report listing:
+1. What was investigated.
+2. Files created.
+3. Files modified.
+4. Functionality implemented or findings produced.
+5. Tests/commands executed.
+6. Actual results (paste real output; do not paraphrase success).
+7. Known limitations and Unknowns.
+8. Outstanding tasks.
+9. Recommended next step.
+Never claim implementation or test success without evidence.
+```
+
+## 7. Expected Deliverables
+- Filled test matrix
+- QA report
+- Release readiness assessment
+
+## 8. Acceptance Checklist
+- [ ] No result is invented
+- [ ] Open defects listed with severity
+- [ ] Go/no-go is justified by evidence
+- [ ] The completion report contains actual outputs, not assumptions.
+
+## 9. Related Prompts
+- [P11-04 — Security issue remediation and pre-release security review](../11-SECURITY-AND-VULNERABILITY-TESTING/P11-04-security-issue-remediation-and-pre-release-security-review.md)
+- [P17-03 — Development progress report and final technical handover](../17-TECHNICAL-DEMO-AND-PRESENTATION/P17-03-development-progress-report-and-final-technical-handover.md)
+- [P05-03 — Generation quality benchmarking and time optimization](../05-TEXT-TO-3D-GENERATION/P05-03-generation-quality-benchmarking-and-time-optimization.md)
+
+## 10. Common Mistakes and Warnings
+- A green mock suite is not release readiness.
+- Do not paste secrets (keys, tokens, `.env` values) into any prompt.

@@ -1,10 +1,5 @@
 
-import React, {
-  Suspense,
-  useEffect,
-  useState,
-  Component,
-} from "react";
+import React, { Suspense, useEffect, useState } from "react";
 
 import { Canvas } from "@react-three/fiber";
 
@@ -17,33 +12,29 @@ import {
   useProgress,
 } from "@react-three/drei";
 
+import ModelErrorBoundary from "./ModelErrorBoundary";
 import ModelErrorState from "./ModelErrorState";
 
-// Catches errors while loading or rendering a 3D model.
-class ModelErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false };
-  }
+/**
+ * Interactive GLB/GLTF viewer for PolyGen.
+ *
+ * Features:
+ * - GLB/GLTF model loading
+ * - Loading progress
+ * - Error handling
+ * - Retry functionality
+ * - Studio lighting
+ * - Rotation, zoom and pan
+ *
+ * Example:
+ * <ModelViewer
+ *   modelUrl="/models/sample.glb"
+ *   onLoad={() => console.log("Model loaded")}
+ *   onRetry={() => console.log("Retry requested")}
+ * />
+ */
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error) {
-    this.props.onError?.(error);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return null;
-    }
-
-    return this.props.children;
-  }
-}
-
-// Loads the GLB/GLTF model.
+// Loads the 3D model.
 function LoadedModel({ url, onLoad }) {
   const { scene } = useGLTF(url);
 
@@ -58,20 +49,20 @@ function LoadedModel({ url, onLoad }) {
   );
 }
 
-// Displays loading progress.
+// Loading indicator with progress.
 function LoadingIndicator() {
   const { progress } = useProgress();
 
   return (
     <Html center>
       <div style={styles.message}>
-        <span>Loading model… {Math.round(progress)}%</span>
+        <span>Loading model... {Math.round(progress)}%</span>
       </div>
     </Html>
   );
 }
 
-// Displays an empty preview.
+// Empty preview state.
 function EmptyViewer() {
   return (
     <Html center>
@@ -85,7 +76,7 @@ function EmptyViewer() {
   );
 }
 
-// Main 3D Viewer.
+// Main ModelViewer component.
 export default function ModelViewer({
   modelUrl = "",
   height = "480px",
@@ -99,12 +90,12 @@ export default function ModelViewer({
   const [modelError, setModelError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 
-  // Reset error when a new model URL is supplied.
+  // Reset error when the model URL changes.
   useEffect(() => {
     setModelError(false);
   }, [url]);
 
-  // Retry loading the model.
+  // Retry model loading.
   const handleRetry = () => {
     setModelError(false);
 
@@ -122,9 +113,11 @@ export default function ModelViewer({
       style={{ ...styles.wrapper, height }}
       aria-label="3D model viewer"
     >
+      {/* Viewer header */}
       <header style={styles.toolbar}>
         <span>
-          <i style={styles.dot} /> 3D PREVIEW
+          <i style={styles.dot} />
+          3D PREVIEW
         </span>
 
         <span style={styles.format}>
@@ -132,23 +125,35 @@ export default function ModelViewer({
         </span>
       </header>
 
+      {/* Error display */}
       {modelError ? (
         <div style={styles.errorContainer}>
           <ModelErrorState
             title="Unable to Load 3D Model"
-            message="The model could not be loaded. Please check the model file and try again."
+            message="The model could not be loaded. Please check the model URL or file and try again."
             onRetry={handleRetry}
           />
         </div>
       ) : (
         <Canvas
-          camera={{ position: [3, 2, 4], fov: 45 }}
+          camera={{
+            position: [3, 2, 4],
+            fov: 45,
+          }}
           dpr={[1, 2]}
-          gl={{ antialias: true, alpha: true }}
+          gl={{
+            antialias: true,
+            alpha: true,
+          }}
           style={styles.canvas}
         >
-          <color attach="background" args={["#0b1220"]} />
+          {/* Background */}
+          <color
+            attach="background"
+            args={["#0b1220"]}
+          />
 
+          {/* Lighting */}
           <ambientLight intensity={0.8} />
 
           <directionalLight
@@ -161,6 +166,7 @@ export default function ModelViewer({
             intensity={0.7}
           />
 
+          {/* Model loading and error handling */}
           {validUrl ? (
             <ModelErrorBoundary
               key={`${url}-${retryKey}`}
@@ -179,16 +185,21 @@ export default function ModelViewer({
             <EmptyViewer />
           )}
 
+          {/* Camera controls */}
           <OrbitControls
             makeDefault
             enableDamping
             dampingFactor={0.08}
+            enableZoom
+            enableRotate
+            enablePan
             minDistance={1.5}
             maxDistance={12}
           />
         </Canvas>
       )}
 
+      {/* Viewer instructions */}
       <footer style={styles.hints}>
         <span>Drag to rotate</span>
         <span>Scroll to zoom</span>
@@ -198,6 +209,7 @@ export default function ModelViewer({
   );
 }
 
+// Component styles.
 const styles = {
   wrapper: {
     position: "relative",

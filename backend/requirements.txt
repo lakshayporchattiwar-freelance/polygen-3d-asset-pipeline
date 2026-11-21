@@ -1,0 +1,17 @@
+# PolyGen backend dependencies
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
+pydantic-settings>=2.4.0
+python-dotenv>=1.0.0
+
+# AI / 3D (install separately per model environment)
+# torch>=2.4.0
+# diffusers>=0.30.0
+# transformers>=4.40.0
+# trimesh>=4.4.0
+# open3d>=0.18.0
+
+# Testing
+pytest>=8.0.0
+httpx>=0.27.0

@@ -1,0 +1,88 @@
+
+.model-loading-container {
+  width: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #111827;
+  border: 1px solid #303b52;
+  border-radius: 14px;
+  color: #e2e8f0;
+  text-align: center;
+}
+
+.model-loading-content {
+  width: 100%;
+  max-width: 380px;
+}
+
+.model-loading-spinner {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 22px;
+  border: 4px solid #334155;
+  border-top-color: #818cf8;
+  border-radius: 50%;
+  animation: model-spin 0.9s linear infinite;
+}
+
+.model-loading-content h3 {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.model-loading-content p {
+  margin: 0 0 22px;
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.model-loading-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  background: #334155;
+  border-radius: 20px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #6366f1;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.model-loading-progress span {
+  min-width: 38px;
+  color: #c7d2fe;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@keyframes model-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 500px) {
+  .model-loading-container {
+    min-height: 250px;
+    padding: 16px;
+  }
+
+  .model-loading-content h3 {
+    font-size: 17px;
+  }
+}

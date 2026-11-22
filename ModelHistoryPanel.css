@@ -1,0 +1,146 @@
+
+.model-history-panel {
+  width: 100%;
+  padding: 22px;
+  border: 1px solid #263449;
+  border-radius: 12px;
+  background: #111c2e;
+  color: #f8fafc;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.history-header h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.history-header p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.history-count {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #1e3a5f;
+  color: #93c5fd;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.history-empty {
+  padding: 35px 15px;
+  text-align: center;
+  border: 1px dashed #334155;
+  border-radius: 10px;
+}
+
+.history-empty-icon {
+  color: #60a5fa;
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.history-empty h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.history-empty p {
+  max-width: 350px;
+  margin: auto;
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  text-align: left;
+  color: #f8fafc;
+  background: #172438;
+  border: 1px solid #2b3b52;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.history-item:hover {
+  background: #1e3049;
+  border-color: #3b82f6;
+}
+
+.history-item.selected {
+  border-color: #60a5fa;
+  background: #1e3a5f;
+}
+
+.history-model-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: #1d4ed8;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.history-model-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-model-details h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+
+.history-model-details p {
+  overflow: hidden;
+  margin: 0 0 6px;
+  color: #cbd5e1;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-model-details span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.history-arrow {
+  color: #93c5fd;
+  font-size: 24px;
+}
+
+@media (max-width: 600px) {
+  .model-history-panel {
+    padding: 15px;
+  }
+
+  .history-header {
+    align-items: flex-start;
+  }
+}

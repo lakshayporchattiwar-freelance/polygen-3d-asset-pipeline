@@ -30,6 +30,8 @@ class Settings(BaseSettings):
         default="", alias="SUPABASE_SERVICE_ROLE_KEY"
     )
 
+    # Model selection
+    model_name: str = Field(default="stub", alias="MODEL_NAME")
     # Dev user (used when AUTH_MODE=disabled)
     dev_user_id: str = Field(default="dev-user", alias="DEV_USER_ID")
 

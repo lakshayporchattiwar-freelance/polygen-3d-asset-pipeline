@@ -21,6 +21,8 @@ models/
 *.obj
 *.ply
 *.stl
+# Exception: sample GLB for frontend viewer development
+!samples/*.glb
 
 # OS
 .DS_Store

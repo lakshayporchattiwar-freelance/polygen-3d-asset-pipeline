@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Model weights and caches
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+models/
+.cache/
+
+# 3D assets
+*.glb
+*.gltf
+*.obj
+*.ply
+*.stl
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node.js
+node_modules/
+dist/
+
+# Frontend
+PolyGen/frontend/dist/
+PolyGen/frontend/node_modules/

@@ -32,8 +32,13 @@ class Settings(BaseSettings):
 
     # Model selection
     model_name: str = Field(default="stub", alias="MODEL_NAME")
+
     # Dev user (used when AUTH_MODE=disabled)
     dev_user_id: str = Field(default="dev-user", alias="DEV_USER_ID")
+
+    # AI providers (Gemini + Groq)
+    gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
+    groq_api_key: str = Field(default="", alias="GROQ_API_KEY")
 
     @property
     def cors_origins_list(self) -> List[str]:

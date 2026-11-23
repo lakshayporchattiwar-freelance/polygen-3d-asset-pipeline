@@ -18,6 +18,7 @@ from app.pipeline.stages import (
     decimate_stage,
     export_glb_stage,
     generate_stage,
+    texture_stage,
     validate_mesh_stage,
     validate_prompt_stage,
 )
@@ -83,6 +84,15 @@ class PipelineOrchestrator:
         except Exception as exc:
             raise StageError(f"Mesh cleaning failed: {exc}") from exc
         self._report(60, "Mesh cleaned")
+
+        # Stage 4b: texture
+        self._report(60, "Applying texture")
+        try:
+            adapter_produces_texture = getattr(self.adapter, "produces_texture", False)
+            raw_mesh = texture_stage(raw_mesh, adapter_produces_texture)
+        except Exception as exc:
+            raise StageError(f"Texture stage failed: {exc}") from exc
+        self._report(65, "Texture applied")
 
         # Stage 5: decimate
         self._report(60, "Optimizing geometry")

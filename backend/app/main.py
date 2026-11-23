@@ -9,8 +9,10 @@ from app.core.errors import (
     unhandled_exception_handler,
 )
 from app.core.middleware import RequestIdMiddleware
-from app.api.root import router as root_router
+from app.api.generations import router as generations_router
 from app.api.health import router as health_router
+from app.api.root import router as root_router
+from app.services.worker import start_worker, stop_worker
 
 setup_logging("INFO")
 logger = get_logger("polygen.main")
@@ -24,7 +26,7 @@ def create_app() -> FastAPI:
         redoc_url="/redoc" if settings.environment.lower() in ("development", "dev") else None,
     )
 
-    # Request ID middleware (must be added before CORS for header propagation)
+    # Request ID middleware
     app.add_middleware(RequestIdMiddleware)
 
     # CORS from configuration
@@ -32,11 +34,11 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-Id"],
     )
 
-    # Exception handlers (standard error envelope)
+    # Exception handlers
     from starlette.exceptions import HTTPException as StarletteHTTPException
     from fastapi.exceptions import RequestValidationError
 
@@ -47,6 +49,17 @@ def create_app() -> FastAPI:
     # Routers
     app.include_router(root_router)
     app.include_router(health_router)
+    app.include_router(generations_router)
+
+    @app.on_event("startup")
+    async def _startup():
+        start_worker()
+        logger.info("Worker started on startup")
+
+    @app.on_event("shutdown")
+    async def _shutdown():
+        stop_worker()
+        logger.info("Worker stopped on shutdown")
 
     logger.info("Application created (env=%s, auth_mode=%s)", settings.environment, settings.auth_mode)
     return app

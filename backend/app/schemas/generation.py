@@ -6,7 +6,7 @@ from enum import Enum
 from typing import List, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class QualityTier(str, Enum):
@@ -24,7 +24,9 @@ class JobStatus(str, Enum):
 
 
 class GenerationCreateRequest(BaseModel):
-    prompt: str = Field(..., min_length=1, max_length=500)
+    model_config = ConfigDict(extra="forbid")
+
+    prompt: str = Field(..., min_length=10, max_length=500)
     quality: QualityTier = QualityTier.standard
 
     @field_validator("prompt")

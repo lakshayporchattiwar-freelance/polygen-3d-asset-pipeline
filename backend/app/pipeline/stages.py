@@ -26,7 +26,8 @@ STAGE_PROGRESS = {
     "generate": (5, 40),
     "validate_mesh": (40, 50),
     "clean_mesh": (50, 60),
-    "decimate": (60, 75),
+    "texture": (60, 65),
+    "decimate": (65, 75),
     "export_glb": (75, 90),
     "upload": (90, 95),
 }
@@ -122,38 +123,116 @@ def clean_mesh_stage(mesh: RawMesh) -> RawMesh:
 
 
 def decimate_stage(mesh: RawMesh, quality: str) -> RawMesh:
-    """QEM decimation to tier budget. Placeholder (P07-03)."""
-    # Tier budgets (triangles)
-    budgets = {"draft": 5000, "standard": 10000, "high": 30000}
-    budget = budgets.get(quality, 10000)
-    # For now, return as-is if under budget
-    if len(mesh.faces) <= budget:
-        return RawMesh(
-            vertices=mesh.vertices,
-            faces=mesh.faces,
-            vertex_colors=mesh.vertex_colors,
-            has_texture=mesh.has_texture,
-            metadata={**mesh.metadata, "decimated": False, "budget": budget},
-        )
-    # Placeholder: actual QEM decimation in P07-03
+    """QEM decimation to tier budget."""
+    import trimesh
+
+    from app.meshops.decimate import decimate_mesh, TIER_BUDGETS
+
+    tier_map = {"draft": "draft", "standard": "standard", "high": "high"}
+    tier = tier_map.get(quality, "standard")
+
+    tm = trimesh.Trimesh(vertices=mesh.vertices, faces=mesh.faces, process=False)
+    # Preserve vertex colors
+    if mesh.vertex_colors:
+        try:
+            import numpy as np
+
+            tm.visual.vertex_colors = np.array(mesh.vertex_colors)
+        except Exception:
+            pass
+
+    decimated, stats = decimate_mesh(tm, tier=tier)
+
+    # Map vertex colors if topology changed (best effort)
+    vertex_colors = mesh.vertex_colors
+    if vertex_colors and len(vertex_colors) != len(decimated.vertices):
+        vertex_colors = None
+
     return RawMesh(
-        vertices=mesh.vertices,
-        faces=mesh.faces,
-        vertex_colors=mesh.vertex_colors,
-        has_texture=mesh.has_texture,
-        metadata={**mesh.metadata, "decimated": False, "budget": budget, "over_budget": True},
+        vertices=decimated.vertices.tolist(),
+        faces=decimated.faces.tolist(),
+        vertex_colors=vertex_colors,
+        has_texture=mesh.has_texture and vertex_colors is not None,
+        metadata={**mesh.metadata, "decimated": True, "decimation_stats": {
+            "faces_before": stats.faces_before,
+            "faces_after": stats.faces_after,
+            "target": stats.target_faces,
+            "tier": stats.tier,
+            "method": stats.method,
+            "geometric_error": stats.geometric_error,
+            "within_budget": stats.within_budget,
+            "warning": stats.warning,
+        }},
     )
 
 
+def texture_stage(mesh: RawMesh, adapter_produces_texture: bool) -> RawMesh:
+    """Apply texture strategy based on adapter capability."""
+    import trimesh
+
+    from app.texture.texture_engine import NativeTextureStrategy, ProjectionTextureStrategy
+
+    tm = trimesh.Trimesh(vertices=mesh.vertices, faces=mesh.faces, process=False)
+    if mesh.vertex_colors:
+        try:
+            import numpy as np
+
+            tm.visual = trimesh.visual.ColorVisuals(
+                mesh=tm, vertex_colors=np.array(mesh.vertex_colors)
+            )
+        except Exception:
+            pass
+
+    if adapter_produces_texture:
+        strategy = NativeTextureStrategy()
+    else:
+        strategy = ProjectionTextureStrategy()
+
+    result = strategy.apply(tm, mesh)
+
+    vertex_colors = mesh.vertex_colors
+    if result.texture_type == "vertex_color":
+        if hasattr(result.mesh.visual, "vertex_colors") and result.mesh.visual.vertex_colors is not None:
+            vc = result.mesh.visual.vertex_colors
+            if hasattr(vc, "tolist"):
+                vertex_colors = vc.tolist() if hasattr(vc, "tolist") else vertex_colors
+    elif result.texture_type == "uv_atlas":
+        vertex_colors = None  # UV-based, not vertex colors
+
+    return RawMesh(
+        vertices=result.mesh.vertices.tolist(),
+        faces=result.mesh.faces.tolist(),
+        vertex_colors=vertex_colors,
+        has_texture=result.has_texture,
+        metadata={**mesh.metadata, "texture": {
+            "strategy": result.texture_type,
+            "has_uv": result.has_uv,
+            "has_pbr": result.has_pbr,
+            "notes": result.notes,
+        }},
+    )
 def export_glb_stage(mesh: RawMesh, out_dir: Path) -> Path:
-    """Export mesh to GLB. Placeholder (P07-04)."""
-    # For now, save as OBJ (GLB export in P07-04)
+    """Export mesh to GLB using meshops.export_glb."""
+    import numpy as np
+    import trimesh
+
+    from app.meshops.export_glb import export_glb
+
+    tm = trimesh.Trimesh(vertices=mesh.vertices, faces=mesh.faces, process=False)
+    if mesh.vertex_colors:
+        try:
+            tm.visual = trimesh.visual.ColorVisuals(
+                mesh=tm, vertex_colors=np.array(mesh.vertex_colors)
+            )
+        except Exception:
+            pass
+
     out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
     glb_path = out_dir / "result.glb"
-    # Placeholder: write a marker file
-    glb_path.write_text("placeholder-glb")
-    return glb_path
+    result = export_glb(tm, glb_path)
+    if not result.validation_passed:
+        logger.warning("GLB validation issues: %s", result.validation_errors)
+    return result.glb_path
 
 
 def create_job_temp_dir(job_id: str) -> Path:

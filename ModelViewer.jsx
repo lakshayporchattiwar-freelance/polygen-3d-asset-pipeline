@@ -1,7 +1,7 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useLoader } from "@react-three/fiber";
 
 import {
   Center,
@@ -12,35 +12,76 @@ import {
   useProgress,
 } from "@react-three/drei";
 
+import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
+
 import ModelErrorBoundary from "./ModelErrorBoundary";
-import ModelErrorState from "./ModelErrorState";
+import "./ModelViewer.css";
 
-/**
- * Interactive GLB/GLTF viewer for PolyGen.
- *
- * Features:
- * - GLB/GLTF model loading
- * - Loading progress
- * - Error handling
- * - Retry functionality
- * - Studio lighting
- * - Rotation, zoom and pan
- *
- * Example:
- * <ModelViewer
- *   modelUrl="/models/sample.glb"
- *   onLoad={() => console.log("Model loaded")}
- *   onRetry={() => console.log("Retry requested")}
- * />
- */
+// Detect model format from URL
+const getModelFormat = (url) => {
+  if (!url) return null;
 
-// Loads the 3D model.
-function LoadedModel({ url, onLoad }) {
+  const cleanUrl = url.split("?")[0].split("#")[0].toLowerCase();
+
+  if (cleanUrl.endsWith(".obj")) return "OBJ";
+  if (cleanUrl.endsWith(".glb")) return "GLB";
+  if (cleanUrl.endsWith(".gltf")) return "GLTF";
+
+  return null;
+};
+
+// Loading indicator
+function LoadingIndicator() {
+  const { progress } = useProgress();
+
+  return (
+    <Html center>
+      <div className="model-loading">
+        <div className="model-spinner"></div>
+        <p>Loading model... {Math.round(progress)}%</p>
+      </div>
+    </Html>
+  );
+}
+
+// Empty viewer message
+function EmptyViewer() {
+  return (
+    <Html center>
+      <div className="model-empty">
+        <span>3D</span>
+        <p>Your 3D model will appear here</p>
+      </div>
+    </Html>
+  );
+}
+
+// OBJ model loader
+function LoadedOBJ({ url, onLoad }) {
+  const object = useLoader(OBJLoader, url);
+
+  useEffect(() => {
+    if (object && onLoad) {
+      onLoad(object);
+    }
+  }, [object, onLoad]);
+
+  return (
+    <Center>
+      <primitive object={object} />
+    </Center>
+  );
+}
+
+// GLB / GLTF model loader
+function LoadedGLTF({ url, onLoad }) {
   const { scene } = useGLTF(url);
 
   useEffect(() => {
-    onLoad?.();
-  }, [onLoad, url]);
+    if (scene && onLoad) {
+      onLoad(scene);
+    }
+  }, [scene, onLoad]);
 
   return (
     <Center>
@@ -49,256 +90,168 @@ function LoadedModel({ url, onLoad }) {
   );
 }
 
-// Loading indicator with progress.
-function LoadingIndicator() {
-  const { progress } = useProgress();
-
+// Error fallback
+function ViewerError({ message, onRetry }) {
   return (
     <Html center>
-      <div style={styles.message}>
-        <span>Loading model... {Math.round(progress)}%</span>
+      <div className="model-error">
+        <h3>Unable to load model</h3>
+        <p>{message || "Please check the model file and try again."}</p>
+        <button onClick={onRetry}>Try Again</button>
       </div>
     </Html>
   );
 }
 
-// Empty preview state.
-function EmptyViewer() {
-  return (
-    <Html center>
-      <div style={styles.message}>
-        <strong>No 3D model loaded</strong>
-        <span>
-          Provide a GLB or GLTF URL to preview your asset.
-        </span>
-      </div>
-    </Html>
-  );
-}
-
-// Main ModelViewer component.
+// Main ModelViewer component
 export default function ModelViewer({
-  modelUrl = "",
-  height = "480px",
+  modelUrl,
   onLoad,
-  onRetry,
+  onError,
+  autoRotate = false,
 }) {
-  const url = modelUrl.trim();
-
-  const validUrl = /\.(glb|gltf)(\?.*)?$/i.test(url);
-
-  const [modelError, setModelError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
+  const [error, setError] = useState(null);
 
-  // Reset error when the model URL changes.
+  const format = getModelFormat(modelUrl);
+
+  // Reset error when model URL changes
   useEffect(() => {
-    setModelError(false);
-  }, [url]);
+    setError(null);
+    setRetryKey((previous) => previous + 1);
+  }, [modelUrl]);
 
-  // Retry model loading.
   const handleRetry = () => {
-    setModelError(false);
+    setError(null);
 
-    if (url) {
-      useGLTF.clear(url);
+    if (format === "GLB" || format === "GLTF") {
+      useGLTF.clear(modelUrl);
+    }
+
+    if (format === "OBJ") {
+      useLoader.clear(OBJLoader, modelUrl);
     }
 
     setRetryKey((previous) => previous + 1);
-
-    onRetry?.();
   };
 
-  return (
-    <section
-      style={{ ...styles.wrapper, height }}
-      aria-label="3D model viewer"
-    >
-      {/* Viewer header */}
-      <header style={styles.toolbar}>
-        <span>
-          <i style={styles.dot} />
-          3D PREVIEW
-        </span>
+  const handleError = (err) => {
+    const message =
+      err?.message || "An unexpected error occurred while loading the model.";
 
-        <span style={styles.format}>
-          {validUrl ? "GLB / GLTF" : "AWAITING MODEL"}
-        </span>
-      </header>
+    setError(message);
 
-      {/* Error display */}
-      {modelError ? (
-        <div style={styles.errorContainer}>
-          <ModelErrorState
-            title="Unable to Load 3D Model"
-            message="The model could not be loaded. Please check the model URL or file and try again."
-            onRetry={handleRetry}
-          />
+    if (onError) {
+      onError(err);
+    }
+  };
+
+  if (!modelUrl) {
+    return (
+      <div className="model-viewer-container">
+        <div className="model-empty-state">
+          <h3>No 3D Model Selected</h3>
+          <p>Generate or select a model to preview it here.</p>
         </div>
-      ) : (
-        <Canvas
-          camera={{
-            position: [3, 2, 4],
-            fov: 45,
-          }}
-          dpr={[1, 2]}
-          gl={{
-            antialias: true,
-            alpha: true,
-          }}
-          style={styles.canvas}
-        >
-          {/* Background */}
-          <color
-            attach="background"
-            args={["#0b1220"]}
-          />
+      </div>
+    );
+  }
 
-          {/* Lighting */}
-          <ambientLight intensity={0.8} />
+  if (!format) {
+    return (
+      <div className="model-viewer-container">
+        <div className="model-error-state">
+          <h3>Unsupported File Format</h3>
+          <p>Please provide an OBJ, GLB, or GLTF model.</p>
+        </div>
+      </div>
+    );
+  }
 
-          <directionalLight
-            position={[5, 8, 5]}
-            intensity={1.8}
-          />
+  return (
+    <div className="model-viewer-container">
+      <div className="model-viewer-header">
+        <span>3D MODEL PREVIEW</span>
+        <span className="model-format">{format}</span>
+      </div>
 
-          <directionalLight
-            position={[-4, 2, -3]}
-            intensity={0.7}
-          />
+      <div className="model-canvas">
+        {error ? (
+          <div className="model-error-state">
+            <h3>Unable to Load Model</h3>
+            <p>{error}</p>
+            <button onClick={handleRetry}>Retry Loading</button>
+          </div>
+        ) : (
+          <Canvas
+            key={retryKey}
+            camera={{ position: [4, 3, 5], fov: 45 }}
+            shadows
+          >
+            <color attach="background" args={["#171923"]} />
 
-          {/* Model loading and error handling */}
-          {validUrl ? (
-            <ModelErrorBoundary
-              key={`${url}-${retryKey}`}
-              onError={() => setModelError(true)}
-            >
-              <Suspense fallback={<LoadingIndicator />}>
-                <LoadedModel
-                  url={url}
-                  onLoad={onLoad}
-                />
+            <ambientLight intensity={1.2} />
+
+            <directionalLight
+              position={[5, 5, 5]}
+              intensity={2}
+              castShadow
+            />
+
+            <directionalLight
+              position={[-5, 3, -5]}
+              intensity={1}
+            />
+
+            <Suspense fallback={<LoadingIndicator />}>
+              <ModelErrorBoundary
+                key={retryKey}
+                fallback={
+                  <ViewerError
+                    message="The model could not be displayed."
+                    onRetry={handleRetry}
+                  />
+                }
+                onError={handleError}
+              >
+                {format === "OBJ" && (
+                  <LoadedOBJ
+                    url={modelUrl}
+                    onLoad={onLoad}
+                  />
+                )}
+
+                {(format === "GLB" || format === "GLTF") && (
+                  <LoadedGLTF
+                    url={modelUrl}
+                    onLoad={onLoad}
+                  />
+                )}
 
                 <Environment preset="studio" />
-              </Suspense>
-            </ModelErrorBoundary>
-          ) : (
-            <EmptyViewer />
-          )}
+              </ModelErrorBoundary>
+            </Suspense>
 
-          {/* Camera controls */}
-          <OrbitControls
-            makeDefault
-            enableDamping
-            dampingFactor={0.08}
-            enableZoom
-            enableRotate
-            enablePan
-            minDistance={1.5}
-            maxDistance={12}
-          />
-        </Canvas>
-      )}
+            <OrbitControls
+              makeDefault
+              enableDamping
+              dampingFactor={0.08}
+              minDistance={1}
+              maxDistance={20}
+              autoRotate={autoRotate}
+              autoRotateSpeed={2}
+            />
 
-      {/* Viewer instructions */}
-      <footer style={styles.hints}>
+            <gridHelper args={[10, 10, "#555555", "#333333"]} />
+          </Canvas>
+        )}
+      </div>
+
+      <div className="model-viewer-footer">
         <span>Drag to rotate</span>
         <span>Scroll to zoom</span>
-        <span>Right-drag to pan</span>
-      </footer>
-    </section>
+        <span>Right-click to move</span>
+      </div>
+    </div>
   );
 }
-
-// Component styles.
-const styles = {
-  wrapper: {
-    position: "relative",
-    width: "100%",
-    minHeight: 320,
-    overflow: "hidden",
-    border: "1px solid #293449",
-    borderRadius: 16,
-    background: "#0b1220",
-    fontFamily: "Inter, system-ui, sans-serif",
-  },
-
-  toolbar: {
-    position: "absolute",
-    zIndex: 2,
-    top: 14,
-    left: 16,
-    right: 16,
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    color: "#cbd5e1",
-    fontSize: 10,
-    fontWeight: 700,
-    letterSpacing: "1.2px",
-    pointerEvents: "none",
-  },
-
-  dot: {
-    display: "inline-block",
-    width: 7,
-    height: 7,
-    marginRight: 8,
-    borderRadius: "50%",
-    background: "#818cf8",
-  },
-
-  format: {
-    padding: "6px 9px",
-    border: "1px solid #35435a",
-    borderRadius: 7,
-    background: "#172235",
-    color: "#aab6c8",
-    fontSize: 9,
-  },
-
-  canvas: {
-    width: "100%",
-    height: "100%",
-    display: "block",
-  },
-
-  message: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: 9,
-    maxWidth: 260,
-    padding: 20,
-    border: "1px solid #35435a",
-    borderRadius: 12,
-    background: "#111827",
-    color: "#cbd5e1",
-    textAlign: "center",
-    fontSize: 12,
-    lineHeight: 1.5,
-  },
-
-  errorContainer: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    width: "100%",
-    height: "100%",
-    padding: 20,
-    boxSizing: "border-box",
-  },
-
-  hints: {
-    position: "absolute",
-    right: 14,
-    bottom: 12,
-    left: 14,
-    display: "flex",
-    justifyContent: "center",
-    flexWrap: "wrap",
-    gap: "8px 16px",
-    color: "#8492a8",
-    fontSize: 10,
-    pointerEvents: "none",
-  },
-};

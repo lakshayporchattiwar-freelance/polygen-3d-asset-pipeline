@@ -13,11 +13,12 @@ import {
 } from "@react-three/drei";
 
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
+import { MTLLoader } from "three/examples/jsm/loaders/MTLLoader.js";
 
 import ModelErrorBoundary from "./ModelErrorBoundary";
 import "./ModelViewer.css";
 
-// Detect model format from URL
+// Detect model format
 const getModelFormat = (url) => {
   if (!url) return null;
 
@@ -28,6 +29,13 @@ const getModelFormat = (url) => {
   if (cleanUrl.endsWith(".gltf")) return "GLTF";
 
   return null;
+};
+
+// Automatically find the matching MTL file
+const getMTLUrl = (objUrl) => {
+  if (!objUrl) return null;
+
+  return objUrl.replace(/\.obj(?=([?#]|$))/i, ".mtl");
 };
 
 // Loading indicator
@@ -44,20 +52,40 @@ function LoadingIndicator() {
   );
 }
 
-// Empty viewer message
-function EmptyViewer() {
+// OBJ loader with MTL materials and textures
+function LoadedTexturedOBJ({ url, materialUrl, onLoad }) {
+  // Load the material file. MTLLoader also loads images
+  // referenced inside the MTL file, such as PNG and JPG.
+  const materials = useLoader(MTLLoader, materialUrl);
+
+  useEffect(() => {
+    materials.preload();
+  }, [materials]);
+
+  // Apply loaded materials to the OBJ model
+  const object = useLoader(
+    OBJLoader,
+    url,
+    (loader) => {
+      loader.setMaterials(materials);
+    }
+  );
+
+  useEffect(() => {
+    if (object && onLoad) {
+      onLoad(object);
+    }
+  }, [object, onLoad]);
+
   return (
-    <Html center>
-      <div className="model-empty">
-        <span>3D</span>
-        <p>Your 3D model will appear here</p>
-      </div>
-    </Html>
+    <Center>
+      <primitive object={object} />
+    </Center>
   );
 }
 
-// OBJ model loader
-function LoadedOBJ({ url, onLoad }) {
+// OBJ loader without MTL
+function LoadedPlainOBJ({ url, onLoad }) {
   const object = useLoader(OBJLoader, url);
 
   useEffect(() => {
@@ -73,7 +101,7 @@ function LoadedOBJ({ url, onLoad }) {
   );
 }
 
-// GLB / GLTF model loader
+// GLB / GLTF loader
 function LoadedGLTF({ url, onLoad }) {
   const { scene } = useGLTF(url);
 
@@ -90,36 +118,34 @@ function LoadedGLTF({ url, onLoad }) {
   );
 }
 
-// Error fallback
-function ViewerError({ message, onRetry }) {
-  return (
-    <Html center>
-      <div className="model-error">
-        <h3>Unable to load model</h3>
-        <p>{message || "Please check the model file and try again."}</p>
-        <button onClick={onRetry}>Try Again</button>
-      </div>
-    </Html>
-  );
-}
-
-// Main ModelViewer component
+// Main viewer
 export default function ModelViewer({
   modelUrl,
+  materialUrl,
   onLoad,
   onError,
   autoRotate = false,
+  showGrid = true,
 }) {
   const [retryKey, setRetryKey] = useState(0);
   const [error, setError] = useState(null);
 
   const format = getModelFormat(modelUrl);
 
-  // Reset error when model URL changes
+  // If materialUrl is not supplied, derive it from the OBJ URL.
+  // Set materialUrl={null} to load an OBJ without an MTL file.
+  const resolvedMaterialUrl =
+    materialUrl === null
+      ? null
+      : materialUrl || getMTLUrl(modelUrl);
+
+  const hasMaterials =
+    format === "OBJ" && Boolean(resolvedMaterialUrl);
+
   useEffect(() => {
     setError(null);
     setRetryKey((previous) => previous + 1);
-  }, [modelUrl]);
+  }, [modelUrl, resolvedMaterialUrl]);
 
   const handleRetry = () => {
     setError(null);
@@ -130,6 +156,10 @@ export default function ModelViewer({
 
     if (format === "OBJ") {
       useLoader.clear(OBJLoader, modelUrl);
+
+      if (resolvedMaterialUrl) {
+        useLoader.clear(MTLLoader, resolvedMaterialUrl);
+      }
     }
 
     setRetryKey((previous) => previous + 1);
@@ -137,7 +167,7 @@ export default function ModelViewer({
 
   const handleError = (err) => {
     const message =
-      err?.message || "An unexpected error occurred while loading the model.";
+      err?.message || "Unable to load the 3D model.";
 
     setError(message);
 
@@ -151,7 +181,7 @@ export default function ModelViewer({
       <div className="model-viewer-container">
         <div className="model-empty-state">
           <h3>No 3D Model Selected</h3>
-          <p>Generate or select a model to preview it here.</p>
+          <p>Your generated model will appear here.</p>
         </div>
       </div>
     );
@@ -162,7 +192,7 @@ export default function ModelViewer({
       <div className="model-viewer-container">
         <div className="model-error-state">
           <h3>Unsupported File Format</h3>
-          <p>Please provide an OBJ, GLB, or GLTF model.</p>
+          <p>Supported formats: OBJ, GLB and GLTF.</p>
         </div>
       </div>
     );
@@ -172,7 +202,11 @@ export default function ModelViewer({
     <div className="model-viewer-container">
       <div className="model-viewer-header">
         <span>3D MODEL PREVIEW</span>
-        <span className="model-format">{format}</span>
+
+        <span className="model-format">
+          {format}
+          {hasMaterials ? " + MTL" : ""}
+        </span>
       </div>
 
       <div className="model-canvas">
@@ -180,7 +214,9 @@ export default function ModelViewer({
           <div className="model-error-state">
             <h3>Unable to Load Model</h3>
             <p>{error}</p>
-            <button onClick={handleRetry}>Retry Loading</button>
+            <button onClick={handleRetry}>
+              Retry Loading
+            </button>
           </div>
         ) : (
           <Canvas
@@ -206,16 +242,19 @@ export default function ModelViewer({
             <Suspense fallback={<LoadingIndicator />}>
               <ModelErrorBoundary
                 key={retryKey}
-                fallback={
-                  <ViewerError
-                    message="The model could not be displayed."
-                    onRetry={handleRetry}
-                  />
-                }
+                fallback={null}
                 onError={handleError}
               >
-                {format === "OBJ" && (
-                  <LoadedOBJ
+                {format === "OBJ" && hasMaterials && (
+                  <LoadedTexturedOBJ
+                    url={modelUrl}
+                    materialUrl={resolvedMaterialUrl}
+                    onLoad={onLoad}
+                  />
+                )}
+
+                {format === "OBJ" && !hasMaterials && (
+                  <LoadedPlainOBJ
                     url={modelUrl}
                     onLoad={onLoad}
                   />
@@ -242,7 +281,11 @@ export default function ModelViewer({
               autoRotateSpeed={2}
             />
 
-            <gridHelper args={[10, 10, "#555555", "#333333"]} />
+            {showGrid && (
+              <gridHelper
+                args={[10, 10, "#555555", "#333333"]}
+              />
+            )}
           </Canvas>
         )}
       </div>

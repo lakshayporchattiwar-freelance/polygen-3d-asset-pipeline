@@ -1,4 +1,3 @@
-
 import React, { Suspense, useEffect, useState } from "react";
 
 import { Canvas, useLoader } from "@react-three/fiber";
@@ -13,6 +12,7 @@ import {
 } from "@react-three/drei";
 
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
+import { MTLLoader } from "three/examples/jsm/loaders/MTLLoader.js";
 
 import ModelErrorBoundary from "./ModelErrorBoundary";
 import "./ModelViewer.css";
@@ -56,15 +56,75 @@ function EmptyViewer() {
   );
 }
 
-// OBJ model loader
-function LoadedOBJ({ url, onLoad }) {
-  const object = useLoader(OBJLoader, url);
+// OBJ model loader with optional MTL
+function LoadedOBJ({ url, materialUrl, onLoad }) {
+  const [object, setObject] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (object && onLoad) {
-      onLoad(object);
-    }
-  }, [object, onLoad]);
+    let cancelled = false;
+
+    const loadModel = async () => {
+      try {
+        const objLoader = new OBJLoader();
+
+        if (materialUrl) {
+          const mtlLoader = new MTLLoader();
+          const materials = await new Promise((resolve, reject) => {
+            mtlLoader.load(
+              materialUrl,
+              (mtl) => {
+                mtl.preload();
+                resolve(mtl);
+              },
+              undefined,
+              (err) => reject(err)
+            );
+          });
+          objLoader.setMaterials(materials);
+        }
+
+        const loadedObject = await new Promise((resolve, reject) => {
+          objLoader.load(
+            url,
+            (obj) => resolve(obj),
+            undefined,
+            (err) => reject(err)
+          );
+        });
+
+        if (!cancelled) {
+          setObject(loadedObject);
+          if (onLoad) onLoad(loadedObject);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err?.message || "Failed to load OBJ model");
+        }
+      }
+    };
+
+    loadModel();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [url, materialUrl, onLoad]);
+
+  if (error) {
+    return (
+      <Html center>
+        <div className="model-error">
+          <h3>Unable to Load Model</h3>
+          <p>{error}</p>
+        </div>
+      </Html>
+    );
+  }
+
+  if (!object) {
+    return <LoadingIndicator />;
+  }
 
   return (
     <Center>
@@ -95,7 +155,7 @@ function ViewerError({ message, onRetry }) {
   return (
     <Html center>
       <div className="model-error">
-        <h3>Unable to load model</h3>
+        <h3>Unable to Load Model</h3>
         <p>{message || "Please check the model file and try again."}</p>
         <button onClick={onRetry}>Try Again</button>
       </div>
@@ -106,6 +166,7 @@ function ViewerError({ message, onRetry }) {
 // Main ModelViewer component
 export default function ModelViewer({
   modelUrl,
+  materialUrl,
   onLoad,
   onError,
   autoRotate = false,
@@ -119,19 +180,10 @@ export default function ModelViewer({
   useEffect(() => {
     setError(null);
     setRetryKey((previous) => previous + 1);
-  }, [modelUrl]);
+  }, [modelUrl, materialUrl]);
 
   const handleRetry = () => {
     setError(null);
-
-    if (format === "GLB" || format === "GLTF") {
-      useGLTF.clear(modelUrl);
-    }
-
-    if (format === "OBJ") {
-      useLoader.clear(OBJLoader, modelUrl);
-    }
-
     setRetryKey((previous) => previous + 1);
   };
 
@@ -217,6 +269,7 @@ export default function ModelViewer({
                 {format === "OBJ" && (
                   <LoadedOBJ
                     url={modelUrl}
+                    materialUrl={materialUrl}
                     onLoad={onLoad}
                   />
                 )}
@@ -255,3 +308,5 @@ export default function ModelViewer({
     </div>
   );
 }
+"filePath">
+E:\Infotact project\polygen-3d-asset-pipeline\PolyGen\frontend\public\src\components\ModelViewer.jsx

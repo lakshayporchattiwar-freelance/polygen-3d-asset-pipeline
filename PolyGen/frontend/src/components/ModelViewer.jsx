@@ -293,7 +293,7 @@ export default function ModelViewer({
                 {(format === "GLB" || format === "GLTF") && (
                   <LoadedGLTF url={modelUrl} onLoad={onLoad} />
                 )}
-                <Environment preset="studio" />
+                {/* Environment disabled for debugging */}
                 {showGrid && <Grid args={[10, 10]} cellColor="#cccccc" sectionColor="#999999" />}
               </ModelErrorBoundary>
             </Suspense>

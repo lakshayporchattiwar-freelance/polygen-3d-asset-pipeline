@@ -9,6 +9,14 @@ export default function App() {
   const [modelUrl, setModelUrl] = useState("/models/sample/model.obj");
   const [materialUrl, setMaterialUrl] = useState("/models/sample/model.mtl");
 
+  const handleGenerate = (payload) => {
+    console.log("Generate requested:", payload);
+    // TODO: Wire to backend API when ready
+    // For now, load sample model
+    setModelUrl("/models/sample/model.obj");
+    setMaterialUrl("/models/sample/model.mtl");
+  };
+
   return (
     <div className="app">
       <a href="#main-content" className="skip-link">Skip to main content</a>
@@ -41,12 +49,10 @@ export default function App() {
 
         {/* Studio Workspace */}
         <section className="studio-workspace">
-          {/* Left: Prompt Panel */}
           <div className="workspace-prompt glass">
-            <PromptPanel />
+            <PromptPanel onGenerate={handleGenerate} />
           </div>
 
-          {/* Center: 3D Viewer */}
           <div className="workspace-viewer glass">
             <div className="viewer-header">
               <span>3D VIEWER</span>
@@ -60,13 +66,13 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right: Model Info */}
           <div className="workspace-info glass">
             <ModelPreviewPanel
               modelUrl={modelUrl}
               materialUrl={materialUrl}
               modelName="Sample Model"
               format="OBJ"
+              fileSize="Not available"
               downloadFileName="polygen-model.obj"
               autoRotate={false}
               showGrid={true}

@@ -11,26 +11,77 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
-        <h1>PolyGen</h1>
-        <p>Transforming Natural Language into Production-Ready 3D Assets</p>
-      </header>
-      <main className="app-main">
-        <div className="app-sidebar">
-          <PromptPanel />
+      <a href="#main-content" className="skip-link">Skip to main content</a>
+
+      {/* Decorative background shapes */}
+      <div className="bg-shapes" aria-hidden="true">
+        <div className="floating-shape shape-1"></div>
+        <div className="floating-shape shape-2"></div>
+        <div className="floating-shape shape-3"></div>
+      </div>
+
+      {/* Top Navigation */}
+      <nav className="glass-nav" role="navigation" aria-label="Main navigation">
+        <div className="nav-brand">
+          <span className="nav-logo">PolyGen</span>
+          <span className="nav-badge">AI-Powered 3D Generation</span>
+        </div>
+        <div className="nav-links">
+          <a href="#studio" className="nav-link active" aria-current="page">Studio</a>
+          <a href="#assets" className="nav-link">My Assets</a>
+        </div>
+      </nav>
+
+      <main id="main-content" className="app-main">
+        {/* Hero */}
+        <section className="hero-section">
+          <h1>Turn Your Imagination Into <span className="gradient-text">3D</span></h1>
+          <p>Transform simple text prompts into stunning 3D assets with the power of AI.</p>
+        </section>
+
+        {/* Studio Workspace */}
+        <section className="studio-workspace">
+          {/* Left: Prompt Panel */}
+          <div className="workspace-prompt glass">
+            <PromptPanel />
+          </div>
+
+          {/* Center: 3D Viewer */}
+          <div className="workspace-viewer glass">
+            <div className="viewer-header">
+              <span>3D VIEWER</span>
+            </div>
+            <div className="viewer-canvas">
+              <ModelViewer
+                modelUrl={modelUrl}
+                materialUrl={materialUrl}
+                autoRotate={false}
+              />
+            </div>
+          </div>
+
+          {/* Right: Model Info */}
+          <div className="workspace-info glass">
+            <ModelPreviewPanel
+              modelUrl={modelUrl}
+              materialUrl={materialUrl}
+              modelName="Sample Model"
+              format="OBJ"
+              downloadFileName="polygen-model.obj"
+              autoRotate={false}
+              showGrid={true}
+            />
+          </div>
+        </section>
+
+        {/* Recent Assets */}
+        <section className="recent-assets">
+          <div className="section-header">
+            <h2>Recent Assets</h2>
+            <p>Your latest 3D creations</p>
+          </div>
           <ModelHistoryPanel />
-        </div>
-        <div className="app-viewer">
-          <ModelPreviewPanel
-            modelUrl={modelUrl}
-            materialUrl={materialUrl}
-            modelName="Sample Model"
-            format="OBJ"
-            downloadFileName="polygen-model.obj"
-            autoRotate={false}
-            showGrid={true}
-          />
-        </div>
+        </section>
       </main>
     </div>
   );

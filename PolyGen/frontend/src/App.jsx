@@ -1,94 +1,38 @@
-import React, { useState, Suspense, lazy, Component } from "react";
+import React, { useState } from "react";
+import ModelViewer from "./components/ModelViewer";
+import PromptPanel from "./components/PromptPanel";
 import "./App.css";
-
-// Error boundary to catch runtime errors
-class ErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
-  }
-  componentDidCatch(error, info) {
-    console.error("Error caught by boundary:", error, info);
-  }
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div style={{ padding: "2rem", color: "red", background: "white" }}>
-          <h1>Something went wrong</h1>
-          <pre style={{ whiteSpace: "pre-wrap", fontSize: "12px" }}>
-            {this.state.error?.toString()}
-            {"\n"}
-            {this.state.error?.stack}
-          </pre>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
-
-// Lazy-load heavy components
-const ModelViewer = lazy(() => import("./components/ModelViewer"));
-const PromptPanel = lazy(() => import("./components/PromptPanel"));
-const ModelPreviewPanel = lazy(() => import("./components/ModelPreviewPanel"));
-const ModelHistoryPanel = lazy(() => import("./components/ModelHistoryPanel"));
-
-function ViewerSkeleton() {
-  return <div style={{ padding: "2rem", textAlign: "center" }}>Loading 3D viewer...</div>;
-}
-
-function PanelSkeleton() {
-  return <div style={{ padding: "1rem" }}>Loading...</div>;
-}
 
 export default function App() {
   const [modelUrl, setModelUrl] = useState("/models/sample/model.obj");
   const [materialUrl, setMaterialUrl] = useState("/models/sample/model.mtl");
 
   return (
-    <ErrorBoundary>
-      <div className="app">
-        <header className="app-header">
-          <h1>PolyGen</h1>
-          <p>Transforming Natural Language into Production-Ready 3D Assets</p>
-        </header>
-        <main className="app-main">
-          <div className="app-sidebar">
-            <Suspense fallback={<PanelSkeleton />}>
-              <PromptPanel />
-            </Suspense>
-            <Suspense fallback={<PanelSkeleton />}>
-              <ModelHistoryPanel />
-            </Suspense>
-          </div>
-          <div className="app-viewer">
-            <Suspense fallback={<ViewerSkeleton />}>
-              <ModelViewer
-                modelUrl={modelUrl}
-                materialUrl={materialUrl}
-                autoRotate={false}
-              />
-            </Suspense>
-          </div>
-          <div className="app-info">
-            <Suspense fallback={<PanelSkeleton />}>
-              <ModelPreviewPanel
-                modelUrl={modelUrl}
-                materialUrl={materialUrl}
-                modelName="Sample Model"
-                format="OBJ"
-                fileSize="Not available"
-                downloadFileName="polygen-model.obj"
-                autoRotate={false}
-                showGrid={true}
-              />
-            </Suspense>
-          </div>
-        </main>
-      </div>
-    </ErrorBoundary>
+    <div style={{ minHeight: "100vh", background: "#f5f5f5", color: "#333", fontFamily: "sans-serif" }}>
+      <header style={{ padding: "1rem 2rem", background: "#fff", borderBottom: "1px solid #ddd" }}>
+        <h1 style={{ margin: 0, color: "#7654E8" }}>PolyGen</h1>
+        <p style={{ margin: "0.25rem 0 0", color: "#666", fontSize: "0.875rem" }}>
+          Transforming Natural Language into Production-Ready 3D Assets
+        </p>
+      </header>
+      <main style={{ display: "flex", gap: "1rem", padding: "1rem", flexWrap: "wrap" }}>
+        <div style={{ flex: "1 1 300px", minWidth: "280px" }}>
+          <PromptPanel
+            onGenerate={(payload) => {
+              console.log("Generate:", payload);
+              setModelUrl("/models/sample/model.obj");
+              setMaterialUrl("/models/sample/model.mtl");
+            }}
+          />
+        </div>
+        <div style={{ flex: "2 1 400px", minWidth: "300px", background: "#fff", borderRadius: "8px", overflow: "hidden" }}>
+          <ModelViewer
+            modelUrl={modelUrl}
+            materialUrl={materialUrl}
+            autoRotate={false}
+          />
+        </div>
+      </main>
+    </div>
   );
 }

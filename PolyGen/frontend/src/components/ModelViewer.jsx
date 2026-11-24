@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useState, useRef, useCallback } from "react";
 
 import { Canvas, useLoader, useThree } from "@react-three/fiber";
-import { OrbitControls, useGLTF, useProgress, Environment, Grid } from "@react-three/drei";
+import { OrbitControls, useGLTF, Grid } from "@react-three/drei";
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
 import { MTLLoader } from "three/examples/jsm/loaders/MTLLoader.js";
 import * as THREE from "three";
@@ -53,11 +53,10 @@ function AutoFit({ object, controlsRef }) {
 
 // Loading indicator
 function LoadingIndicator() {
-  const { progress } = useProgress();
   return (
     <div className="viewer-loading-overlay">
       <div className="model-spinner"></div>
-      <p>Loading model... {Math.round(progress)}%</p>
+      <p>Loading model...</p>
     </div>
   );
 }

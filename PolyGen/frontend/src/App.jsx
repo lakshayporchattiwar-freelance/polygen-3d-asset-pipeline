@@ -1,9 +1,32 @@
-import React, { useState } from "react";
-import ModelViewer from "./components/ModelViewer";
-import PromptPanel from "./components/PromptPanel";
-import ModelPreviewPanel from "./components/ModelPreviewPanel";
-import ModelHistoryPanel from "./components/ModelHistoryPanel";
+import React, { useState, Suspense, lazy } from "react";
 import "./App.css";
+
+// Lazy-load heavy components for code splitting
+const ModelViewer = lazy(() => import("./components/ModelViewer"));
+const PromptPanel = lazy(() => import("./components/PromptPanel"));
+const ModelPreviewPanel = lazy(() => import("./components/ModelPreviewPanel"));
+const ModelHistoryPanel = lazy(() => import("./components/ModelHistoryPanel"));
+
+// Lightweight loading skeleton for viewer
+function ViewerSkeleton() {
+  return (
+    <div className="viewer-skeleton">
+      <div className="skeleton-spinner"></div>
+      <p>Loading 3D viewer...</p>
+    </div>
+  );
+}
+
+// Lightweight loading skeleton for panels
+function PanelSkeleton() {
+  return (
+    <div className="panel-skeleton">
+      <div className="skeleton-line"></div>
+      <div className="skeleton-line short"></div>
+      <div className="skeleton-line"></div>
+    </div>
+  );
+}
 
 export default function App() {
   const [modelUrl, setModelUrl] = useState("/models/sample/model.obj");
@@ -11,8 +34,6 @@ export default function App() {
 
   const handleGenerate = (payload) => {
     console.log("Generate requested:", payload);
-    // TODO: Wire to backend API when ready
-    // For now, load sample model
     setModelUrl("/models/sample/model.obj");
     setMaterialUrl("/models/sample/model.mtl");
   };
@@ -50,7 +71,9 @@ export default function App() {
         {/* Studio Workspace */}
         <section className="studio-workspace">
           <div className="workspace-prompt glass">
-            <PromptPanel onGenerate={handleGenerate} />
+            <Suspense fallback={<PanelSkeleton />}>
+              <PromptPanel onGenerate={handleGenerate} />
+            </Suspense>
           </div>
 
           <div className="workspace-viewer glass">
@@ -58,25 +81,29 @@ export default function App() {
               <span>3D VIEWER</span>
             </div>
             <div className="viewer-canvas">
-              <ModelViewer
-                modelUrl={modelUrl}
-                materialUrl={materialUrl}
-                autoRotate={false}
-              />
+              <Suspense fallback={<ViewerSkeleton />}>
+                <ModelViewer
+                  modelUrl={modelUrl}
+                  materialUrl={materialUrl}
+                  autoRotate={false}
+                />
+              </Suspense>
             </div>
           </div>
 
           <div className="workspace-info glass">
-            <ModelPreviewPanel
-              modelUrl={modelUrl}
-              materialUrl={materialUrl}
-              modelName="Sample Model"
-              format="OBJ"
-              fileSize="Not available"
-              downloadFileName="polygen-model.obj"
-              autoRotate={false}
-              showGrid={true}
-            />
+            <Suspense fallback={<PanelSkeleton />}>
+              <ModelPreviewPanel
+                modelUrl={modelUrl}
+                materialUrl={materialUrl}
+                modelName="Sample Model"
+                format="OBJ"
+                fileSize="Not available"
+                downloadFileName="polygen-model.obj"
+                autoRotate={false}
+                showGrid={true}
+              />
+            </Suspense>
           </div>
         </section>
 
@@ -86,7 +113,9 @@ export default function App() {
             <h2>Recent Assets</h2>
             <p>Your latest 3D creations</p>
           </div>
-          <ModelHistoryPanel />
+          <Suspense fallback={<PanelSkeleton />}>
+            <ModelHistoryPanel />
+          </Suspense>
         </section>
       </main>
     </div>

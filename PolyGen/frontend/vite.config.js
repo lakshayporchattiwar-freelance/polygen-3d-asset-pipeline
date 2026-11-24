@@ -14,5 +14,13 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "three-vendor": ["three"],
+          "r3f-vendor": ["@react-three/fiber", "@react-three/drei"],
+        },
+      },
+    },
   },
 });

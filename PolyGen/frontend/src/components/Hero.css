@@ -1,0 +1,48 @@
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 9999px;
+  font-size: 14px;
+  color: #626277;
+  margin-bottom: 12px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.green-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #20B486;
+}
+
+.hero-title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #202033;
+  margin-bottom: 12px;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #7654E8, #A78BFA);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  color: #626277;
+  max-width: 600px;
+  margin: 0 auto;
+  font-size: 17px;
+}
+
+.hero-art {
+  max-width: 600px;
+  margin: 24px auto 0;
+  opacity: 0.8;
+}

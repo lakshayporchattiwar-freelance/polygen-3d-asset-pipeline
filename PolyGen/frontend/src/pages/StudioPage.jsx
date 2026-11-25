@@ -1,20 +1,26 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import Hero from "../components/Hero";
+import PromptPanel from "../components/PromptPanel";
+import StatusStepper from "../components/StatusStepper";
+import { useGeneration } from "../hooks/useGeneration";
+import "./StudioPage.css";
 
 export default function StudioPage() {
+  const { status, progress, stageMessage, submit, reset, error } = useGeneration();
+
+  const handleGenerate = (payload) => {
+    submit(payload.prompt, payload.quality);
+  };
+
   return (
     <div className="studio-page">
-      <div className="hero-section">
-        <div className="hero-badge">
-          <span className="green-dot"></span>
-          AI-Powered 3D Generation
-        </div>
-        <h1>Turn Your Imagination Into <span className="gradient-text">3D</span></h1>
-        <p className="hero-subtitle">Transform simple text prompts into stunning 3D assets with the power of AI.</p>
-      </div>
+      <Hero />
       <div className="studio-workspace">
         <div className="glass-panel prompt-panel">
-          <p style={{ color: "var(--text-2)", fontSize: "0.875rem" }}>Phase 3: Prompt panel will go here</p>
+          <PromptPanel
+            onGenerate={handleGenerate}
+            isGenerating={status === "submitting" || status === "active"}
+          />
         </div>
         <div className="glass-panel viewer-panel">
           <p style={{ color: "var(--text-2)", fontSize: "0.875rem" }}>Phase 4: 3D Viewer will go here</p>
@@ -24,10 +30,16 @@ export default function StudioPage() {
         </div>
       </div>
       <div className="stepper-area">
-        <p style={{ color: "var(--text-3)", fontSize: "0.75rem" }}>Phase 3: Status stepper will go here</p>
-      </div>
-      <div className="recent-assets-area">
-        <p style={{ color: "var(--text-3)", fontSize: "0.75rem" }}>Phase 5: Recent Assets will go here</p>
+        <StatusStepper
+          status={status === "idle" ? null : status}
+          progress={progress}
+          stageMessage={stageMessage}
+        />
+        {error && (
+          <p style={{ color: "#EF4444", marginTop: "8px", fontSize: "14px" }}>
+            {error.message || error.code}
+          </p>
+        )}
       </div>
     </div>
   );

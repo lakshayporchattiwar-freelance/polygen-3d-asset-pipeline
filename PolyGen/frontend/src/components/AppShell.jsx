@@ -4,8 +4,12 @@ import TopBar from "./TopBar";
 import Sidebar from "./Sidebar";
 import PromoCard from "./PromoCard";
 import AmbientBackground from "./AmbientBackground";
+import FloatingActionButton from "./FloatingActionButton";
+import { usePerfTier } from "../hooks/usePerfTier";
 
 export default function AppShell() {
+  usePerfTier();
+
   return (
     <div className="app-shell">
       <AmbientBackground />
@@ -18,6 +22,7 @@ export default function AppShell() {
         </main>
         <PromoCard />
       </div>
+      <FloatingActionButton />
     </div>
   );
 }

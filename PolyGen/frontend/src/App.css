@@ -442,3 +442,122 @@
 .skip-link:focus {
   top: 0;
 }
+/* Floating Action Button */
+.fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #7654E8, #36BFD1);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(118, 84, 232, 0.3);
+  transition: all 0.25s ease;
+  z-index: 20;
+}
+
+.fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(118, 84, 232, 0.4);
+}
+
+.fab:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.fab:focus-visible {
+  outline: 2px solid #7654E8;
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .fab {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    right: 16px;
+  }
+}
+
+/* Promo dialog */
+.promo-dialog {
+  border: none;
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 400px;
+  box-shadow: 0 8px 32px rgba(32, 32, 51, 0.1);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.promo-dialog-content h3 {
+  margin-bottom: 12px;
+  color: #7654E8;
+}
+
+.promo-dialog-content p {
+  font-size: 14px;
+  color: #626277;
+  margin-bottom: 8px;
+}
+
+.promo-dialog-close {
+  margin-top: 16px;
+  padding: 8px 16px;
+  background: #7654E8;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.promo-dialog-close:hover {
+  background: #5B3CC4;
+}
+
+/* Ambient background animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-shape { animation: none; display: none; }
+  .fab { transition: none; }
+}
+
+/* Lite mode */
+[data-perf="lite"] .floating-shape { display: none; }
+[data-perf="lite"] .glass-primary,
+[data-perf="lite"] .glass-secondary,
+[data-perf="lite"] .glass-floating {
+  backdrop-filter: blur(4px) saturate(1.1);
+  -webkit-backdrop-filter: blur(4px) saturate(1.1);
+}
+
+/* Reduced transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-primary, .glass-secondary, .glass-floating, .top-bar, .sidebar, .promo-card, .glass-panel {
+    background: #FFFFFF;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .glass-primary::before, .glass-primary::after { display: none; }
+}
+
+/* High contrast */
+@media (prefers-contrast: high) {
+  .glass-primary, .glass-secondary, .glass-floating, .top-bar, .sidebar, .promo-card, .glass-panel {
+    background: #FFFFFF;
+    border: 2px solid #202033;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .glass-primary::before, .glass-primary::after { display: none; }
+}

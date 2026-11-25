@@ -561,3 +561,63 @@
   }
   .glass-primary::before, .glass-primary::after { display: none; }
 }
+
+
+/* Glass refinement - gradient hairline borders (Phase 6) */
+.glass-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, rgba(118, 84, 232, 0.15), rgba(54, 191, 209, 0.1)) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.glass-primary:hover::after {
+  background: linear-gradient(135deg, rgba(118, 84, 232, 0.25), rgba(54, 191, 209, 0.15)) border-box;
+}
+
+.glass-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, transparent 50%);
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.swoosh-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(118, 84, 232, 0.1);
+  pointer-events: none;
+  aria-hidden: true;
+}
+
+.stepper-circle.completed {
+  animation: checkScale 0.3s ease-out;
+}
+
+@keyframes checkScale {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepper-circle.completed { animation: none; }
+  .glass-primary::before, .glass-primary::after { display: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-primary::before, .glass-primary::after { display: none; }
+}
+
+@media (prefers-contrast: high) {
+  .glass-primary::before, .glass-primary::after { display: none; }
+}

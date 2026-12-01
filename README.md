@@ -2,209 +2,219 @@
 
 ## 1. Project Overview
 
-PolyGen is a generative 3D asset platform that aims to transform natural-language prompts into 3D models. Users can enter a text description, generate a 3D asset, preview it through an interactive viewer, inspect its properties, and download the generated file.
+PolyGen is a generative 3D asset platform that transforms natural-language prompts into 3D models. Users can enter a text description, generate a 3D asset, preview it through an interactive viewer, inspect its properties, and download the generated file.
 
-**Organization:** Infotact Solutions  
-**Team:** Lakshay and Archita
+**Organization:** Infotact Solutions
+**Project:** Advanced Generative AI Engineering — Project 2
+**Domain:** Spatial Computing, Gaming & Generative 3D AI
+**Status:** Development (Week 4 — Integration & Polish)
 
-## 2. Project Objectives
+## 2. Architecture
 
-- Generate 3D assets from text prompts.
-- Provide an interactive 3D model preview.
-- Support GLB and GLTF model visualization.
-- Display model information such as file format, dimensions, file size, and polygon count.
-- Provide loading, progress, and error feedback.
-- Combine model preview and model information into a single interface.
-- Allow users to download generated 3D assets.
+```
+polygen-3d-asset-pipeline/
+├── backend/                    # Python FastAPI backend (Lakshay)
+│   ├── app/
+│   │   ├── adapters/           # Model adapters (Shap-E, stub, registry)
+│   │   ├── api/                # Routes (root, health, generations)
+│   │   ├── core/               # Config, logging, errors, middleware, security
+│   │   ├── meshops/            # validate, clean, decimate, export_glb
+│   │   ├── pipeline/           # Orchestrator, stages, validator, errors, job_errors
+│   │   ├── schemas/            # Pydantic models (generation, mesh)
+│   │   ├── services/           # Job manager, worker, file handler, Supabase, AI provider
+│   │   ├── texture/            # UV unwrap (xatlas), texture engine, PBR material
+│   │   └── main.py
+│   ├── tests/                  # 141 tests (all passing, GPU-free)
+│   ├── .env.example
+│   └── requirements.txt
+├── PolyGen/frontend/           # React + Vite frontend (Archita/Lakshay)
+│   ├── src/
+│   │   ├── components/         # ModelViewer, PromptPanel, AppShell, etc.
+│   │   ├── hooks/              # useGeneration, useRecentAssets, usePerfTier
+│   │   ├── pages/              # Studio, Assets, Explore, Profile
+│   │   ├── utils/              # formatters, modelMetrics
+│   │   ├── api/                # client.js (Axios)
+│   │   ├── dev/                # demoFixtures (dev-only)
+│   │   └── styles/             # tokens.css
+│   ├── package.json
+│   └── vite.config.js
+├── docs/                       # All documentation
+├── prompt-library/             # 55 prompts across 17 categories
+├── samples/                    # sample_chair.glb
+├── scripts/                    # uv_unwrap.py
+├── supabase/migrations/        # SQL migrations (0001_init, 0002_grants)
+├── .gitignore
+└── README.md
+```
 
 ## 3. Technology Stack
 
 | Area | Technologies |
 |---|---|
-| Frontend | React, JavaScript, CSS |
-| 3D Visualization | Three.js, React Three Fiber, React Three Drei |
-| Backend | Python, FastAPI |
-| 3D Processing | Trimesh, Open3D, Blender |
-| AI Model Research | Microsoft TRELLIS, OpenAI Shap-E, Tencent Hunyuan3D |
-| Output Formats | GLB, GLTF |
-| Development Tools | VS Code, Git, GitHub, Node.js |
+| Frontend | React 18, Vite 5, JavaScript, CSS (Liquid Glass design system) |
+| 3D Visualization | Three.js 0.187, React Three Fiber 8, @react-three/drei 9 |
+| 3D Model Loading | OBJLoader, MTLLoader, GLTFLoader (useGLTF) |
+| Mesh Processing | Python, Trimesh 5.2, Open3D 0.20, xatlas 0.0.11, scipy 1.17 |
+| Texture Generation | Vertex colors (Shap-E native), PBR materials (constant roughness/metallic) |
+| Text-to-3D | OpenAI Shap-E (300M, selected for 4GB VRAM) |
+| Backend | Python 3.11, FastAPI 0.165, Uvicorn |
+| Database | Supabase PostgreSQL (5 tables, RLS enabled) |
+| AI Providers | Gemini 2.0 Flash, Groq Llama 3.3 70B (prompt enhancement) |
+| Output | GLB (binary glTF 2.0) |
+| Version Control | Git, GitHub |
 
-## 4. Proposed Project Workflow
+## 4. API Endpoints
 
-1. User enters a text prompt.
-2. Frontend submits the prompt to the backend.
-3. AI generation pipeline processes the prompt.
-4. System generates and processes the 3D asset.
-5. Generated model is exported in GLB/GLTF format.
-6. Frontend loads the model in the interactive 3D viewer.
-7. User inspects model information.
-8. User previews and downloads the generated asset.
+### Public
+- `GET /` — API info
+- `GET /health` — Health check (status, version, database, storage)
 
-## 5. Frontend Development
+### Generation (requires auth in production)
+- `POST /api/v1/generations` — Create generation job (202)
+  - Body: `{ "prompt": string (10-500 chars), "quality": "draft"|"standard"|"high" }`
+  - Response: `{ "job_id": UUID, "status": "queued", "message": "..." }`
+- `GET /api/v1/generations/{job_id}` — Get job status
+  - Response: `{ job_id, status, progress, stage_message, prompt, quality, created_at, started_at, completed_at, result, error }`
+- `GET /api/v1/generations/{job_id}/download` — Download GLB (501 not yet implemented)
 
-**Role: Archita — Frontend Developer & 3D Visualization Engineer**
+### Error Envelope
+```json
+{ "error": { "code": "ERROR_CODE", "message": "...", "details": [], "request_id": "req_xxx" } }
+```
 
-### Developed frontend components
+## 5. Mesh Processing Pipeline
 
-| Component | Purpose |
+```
+Text Prompt → Prompt Validation → Shap-E Generation → Mesh Validation → Mesh Cleanup → Texture (Vertex Colors) → QEM Decimation → GLB Export → Download
+```
+
+### Tier Budgets (QEM Decimation)
+| Tier | Target Triangles |
 |---|---|
-| PromptPanel.jsx | Accepts text prompts and generation options. |
-| GenerationStatus.jsx | Displays generation status and progress information. |
-| ModelViewer.jsx | Loads and displays GLB/GLTF models using React Three Fiber. |
-| ModelToolbar.jsx | Provides viewer controls such as camera reset, grid toggle, and auto-rotation. |
-| ModelInfoPanel.jsx | Displays model name, format, file size, dimensions, and polygon count. |
-| ModelEmptyState.jsx | Displays the initial preview state before a model is available. |
-| ModelLoading.jsx | Displays a loading indicator and optional progress percentage. |
-| ModelErrorState.jsx | Displays model-loading errors and provides a retry action. |
-| ModelPreviewPanel.jsx | Combines the interactive 3D viewer and model information into one panel. |
+| draft | 5,000 |
+| standard | 10,000 |
+| high | 30,000 |
 
-### 3D Viewer Features
+### Mesh Validation Checks
+- Watertightness, manifoldness, degenerate faces, duplicate faces
+- NaN/Inf vertices, connected components, normals, UV presence
+- Configurable thresholds with pass/warn/fail status
 
-- GLB/GLTF model loading.
-- Interactive model rotation.
-- Zoom and camera controls.
-- Lighting and studio environment.
-- Loading progress display.
-- Error display and retry interface.
-- Model preview and information panel.
-- Responsive preview layout.
+### Mesh Cleanup Operations (switchable)
+- Remove degenerate faces, remove duplicate faces
+- Merge near-coincident vertices (tolerance-based)
+- Drop tiny disconnected fragments
+- Repair normals, optional hole filling
+- Before/after stats with large-removal warnings
 
-## 6. Suggested Frontend Folder Structure
+## 6. Database Schema (Supabase)
 
-```text
-frontend/
-├── src/
-│   ├── components/
-│   │   ├── PromptPanel.jsx
-│   │   ├── GenerationStatus.jsx
-│   │   ├── ModelViewer.jsx
-│   │   ├── ModelToolbar.jsx
-│   │   ├── ModelToolbar.css
-│   │   ├── ModelInfoPanel.jsx
-│   │   ├── ModelInfoPanel.css
-│   │   ├── ModelEmptyState.jsx
-│   │   ├── ModelLoading.jsx
-│   │   ├── ModelLoading.css
-│   │   ├── ModelErrorState.jsx
-│   │   ├── ModelErrorState.css
-│   │   ├── ModelPreviewPanel.jsx
-│   │   └── ModelPreviewPanel.css
-│   ├── App.jsx
-│   └── main.jsx
-├── package.json
-└── README.md
+5 tables with RLS enabled:
+- `profiles` — user profiles (linked to auth.users)
+- `generation_jobs` — job tracking (status, progress, prompt, quality, error)
+- `generated_assets` — completed assets (format, size, polygon/vertex counts, texture)
+- `asset_files` — file storage paths (GLB, textures, previews)
+- `generation_metrics` — timing and performance data
+
+## 7. Security
+
+- Dev mode: `AUTH_MODE=disabled`, all requests map to dev user
+- Production: Supabase JWT verification via `get_current_user_id`
+- RLS policies: users can only read their own data
+- Service role client: backend is the only writer
+- CORS: restricted to configured origins
+- Error envelope: no stack traces, no secrets in responses
+
+## 8. AI Providers
+
+- **Gemini 2.0 Flash** — prompt enhancement, asset naming
+- **Groq Llama 3.3 70B** — fallback for prompt enhancement
+- Rate limiting: 10 req/min per provider (sliding window)
+- Automatic fallback: Gemini → Groq on failure
+
+## 9. Testing
+
+### Backend (141 tests, all passing, GPU-free)
+- Smoke tests (4): root, health, request ID, 404 envelope
+- Adapter tests (9): stub adapter, registry, protocol compliance
+- Pipeline tests (10): validation, stage order, error propagation
+- Mesh validation tests (10): cube, NaN, Inf, degenerate, components, empty, bbox, normals
+- Mesh cleanup tests (10): preserve, remove duplicates/degenerate, no mutation, merge, normals, warning, switchable, stats
+- Decimation tests (12): reduce, budget, under-budget, no-NaN, valid faces, error, unknown tier/method, no mutation, Open3D, tier budgets, floor
+- GLB export tests (9): creates file, validates, reload counts, no NaN, vertex colors, size cap, compare, normalized, no mutation
+- Texture tests (9): native with/without colors, engine creation, unknown, projection UV, unwrap, no mutation, raw mesh
+- Material tests (10): vertex colors, no colors, custom config, no mutation, texture validation, uniform, None, zero dim, export with/without colors
+- Generation tests (8): valid create, short prompt, invalid quality, missing prompt, extra field, not found, invalid UUID, download not ready
+- Worker tests (8): temp dir, safe filename, file size, dir size, cleanup, success, invalid prompt, enqueue
+- Contract tests (12): root/health shape, create/get response shape, error envelope, 404, CORS preflight, extra field, invalid quality, short prompt, request ID
+- Integration tests (5): health, full generation flow, invalid prompt, foreign job, error envelope
+- Security tests (7): dev mode, missing auth, foreign job 404, no stack trace, CORS no wildcard, no secrets, production auth guard
+- AI provider tests (8): rate limiter, Gemini/Groq success, fallback, both fail, rate limit, prompt enhancer
+- Supabase tests (1): graceful degradation
+- Review tests (9): error mapping, safe filename, file size, security
+
+### Frontend
+- Build: `npm run build` — passes (5.67s)
+- Dev server: `npm run dev` — responds on port 5173
+- No automated tests yet (manual verification)
+
+## 10. GPU Benchmark
+
+| Property | Value |
+|---|---|
+| GPU | NVIDIA GeForce RTX 2050 |
+| VRAM | 4 GB |
+| Driver | 581.29 (CUDA 13.0) |
+| PyTorch | 2.14.1+cu126 |
+| Shap-E load time (cached) | ~3s |
+| Shap-E inference time | ~21s |
+| Peak VRAM (Shap-E) | 2.26 GB |
+
+## 11. Running the Application
+
+### Backend
+```bash
+cd backend
+python -m venv venv  # or use E:\polygen-env
+pip install -r requirements.txt
+cp .env.example .env  # Edit with Supabase credentials
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-This is a reference structure. Follow the actual folder structure in the repository if it is different.
-
-## 7. Installation and Setup
-
-Open the frontend project directory and install dependencies:
-
+### Frontend
 ```bash
+cd PolyGen/frontend
 npm install
+npm run dev  # http://localhost:5173
 ```
 
-Install the 3D visualization libraries if they are not already installed:
-
-```bash
-npm install three @react-three/fiber @react-three/drei
+### Environment Variables (backend/.env)
+```
+ENVIRONMENT=development
+AUTH_MODE=disabled
+CORS_ALLOW_ORIGINS=http://localhost:5173
+SUPABASE_URL=https://qcazvenwqwsuyecvahmf.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=<service_role_key>
+GEMINI_API_KEY=<gemini_key>
+GROQ_API_KEY=<groq_key>
+MODEL_NAME=stub  # or shap-e
 ```
 
-Start the frontend development server:
+## 12. Known Limitations
 
-```bash
-npm run dev
-```
+1. Download endpoint returns 501 (not implemented) — needs signed URL generation
+2. No list/history endpoint — Recent Assets uses device-local localStorage
+3. No thumbnails — neutral icon placeholder used
+4. PBR materials use constant roughness/metallic (no derived maps)
+5. Shap-E produces vertex colors only (no UV atlas, no PBR maps)
+6. Production JWT verification implemented but not tested against real Supabase Auth
+7. Ownership check in get_generation simplified (dev mode)
+8. No frontend automated tests yet
+9. WebGL-unavailable fallback not tested
+10. Cross-browser testing not performed (Chrome only)
 
-## 8. Model Preview Integration
+## 13. Storage Footprint
 
-The `ModelPreviewPanel` component combines the viewer and model information panel.
-
-Example:
-
-```jsx
-<ModelPreviewPanel
-  modelUrl={generatedModelUrl}
-  modelName="Medieval Sword"
-  format="GLB"
-  fileSize="2.5 MB"
-  dimensions="2 x 0.2 x 0.1"
-  polygonCount="15,000"
-/>
-```
-
-The model URL and metadata should be supplied by the application or backend integration. The example values are placeholders.
-
-## 9. Team Responsibilities
-
-### Archita — Frontend Developer & 3D Visualization Engineer
-
-- React frontend and dashboard development.
-- Prompt input and generation status interfaces.
-- Three.js and React Three Fiber integration.
-- Interactive 3D model viewer.
-- Model information and preview interfaces.
-- Loading and error-state components.
-- Frontend integration with backend APIs.
-
-### Lakshay — Backend and AI Development
-
-- FastAPI backend development.
-- Text-to-3D generation pipeline.
-- AI model evaluation and integration.
-- 3D asset processing and export.
-- Backend support for frontend integration.
-
-## 10. Current Development Progress — 19 November 2026
-
-The frontend component work includes:
-
-- Prompt input interface.
-- Generation status interface.
-- Interactive GLB/GLTF viewer.
-- Model toolbar controls.
-- Model information panel.
-- Empty preview state.
-- Model loading indicator.
-- Model error and retry interface.
-- Combined model preview and information panel.
-
-The components are designed to be reusable and communicate through React props and callbacks.
-
-**Integration status:** The component layer has been developed, but the complete backend-to-frontend workflow must still be verified. Actual API connectivity, generation progress, model metadata, error recovery, and download functionality should be tested with the integrated backend.
-
-## 11. Future Improvements
-
-- Connect prompt submission to the backend API.
-- Display real-time generation progress.
-- Load generated model URLs from backend responses.
-- Display actual model metadata.
-- Improve model-loading error recovery.
-- Connect download controls to generated assets.
-- Test the complete generation, preview, and download workflow.
-- Improve responsive dashboard design.
-
-## 12. Git Workflow
-
-Work on the assigned frontend branch:
-
-```bash
-git switch archita
-git pull origin archita
-```
-
-Commit only the files related to your changes:
-
-```bash
-git add src/components/ModelPreviewPanel.jsx
-git add src/components/ModelPreviewPanel.css
-git commit -m "feat: add combined 3D model preview panel"
-git push origin archita
-```
-
-Use a pull request to integrate changes into the protected `main` branch. Do not push directly to `main`.
-
-## 13. Project Goal
-
-PolyGen aims to provide a complete text-to-3D experience where users can generate, visualize, inspect, and download 3D assets through a simple and interactive web application.
+- C: drive: 0 GB used by project (all artifacts on E:)
+- E: drive: ~4.5 GB (venv, HF cache, work dir)
+- GitHub: all code pushed to `lakshay` and `archita` branches, merged to `main`

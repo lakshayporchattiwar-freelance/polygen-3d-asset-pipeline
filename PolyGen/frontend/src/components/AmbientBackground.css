@@ -1,0 +1,117 @@
+.ambient-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(167, 139, 250, 0.14), transparent 34%),
+    radial-gradient(ellipse at 88% 18%, rgba(54, 191, 209, 0.10), transparent 32%),
+    linear-gradient(135deg, #f7f8fc 0%, #f4f3fc 55%, #f7f8fc 100%);
+}
+
+.ambient-background__glow {
+  position: absolute;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.32;
+}
+
+.ambient-background__glow--left {
+  top: 12%;
+  left: -220px;
+  background: #c7b7ff;
+}
+
+.ambient-background__glow--right {
+  right: -230px;
+  bottom: 8%;
+  background: #a9e8ee;
+}
+
+.ambient-background__landscape {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 42%;
+}
+
+.ambient-background__ring {
+  position: absolute;
+  width: 480px;
+  height: 150px;
+  border: 1px solid rgba(118, 84, 232, 0.12);
+  border-radius: 50%;
+  transform: rotate(-24deg);
+}
+
+.ambient-background__ring--one {
+  top: 12%;
+  right: -180px;
+}
+
+.ambient-background__ring--two {
+  bottom: 4%;
+  left: -220px;
+  transform: rotate(20deg);
+}
+
+.crystal {
+  position: absolute;
+  display: block;
+  opacity: 0.55;
+  animation: crystal-float 12s ease-in-out infinite alternate;
+}
+
+.crystal.diamond {
+  width: 17px;
+  height: 17px;
+  border: 1px solid rgba(118, 84, 232, 0.25);
+  background: linear-gradient(135deg, rgba(255,255,255,.8), rgba(167,139,250,.16));
+  transform: rotate(45deg);
+}
+
+.crystal.sphere {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff, #a78bfa);
+  box-shadow: 0 3px 14px rgba(118, 84, 232, 0.15);
+}
+
+.crystal--one { top: 18%; left: 14%; }
+.crystal--two { top: 31%; left: 82%; animation-delay: -3s; }
+.crystal--three { top: 65%; left: 8%; animation-delay: -5s; }
+.crystal--four { top: 72%; left: 91%; animation-delay: -2s; }
+.crystal--five { top: 12%; left: 62%; animation-delay: -6s; }
+.crystal--six { top: 48%; left: 72%; animation-delay: -4s; }
+.crystal--seven { top: 83%; left: 36%; animation-delay: -7s; }
+
+@keyframes crystal-float {
+  from { translate: 0 0; }
+  to { translate: 0 -14px; }
+}
+
+@media (max-width: 700px) {
+  .ambient-background__glow {
+    filter: blur(35px);
+    opacity: 0.2;
+  }
+
+  .ambient-background__ring {
+    opacity: 0.5;
+  }
+}
+
+[data-perf="lite"] .ambient-background__glow {
+  filter: none;
+  opacity: 0.12;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crystal {
+    animation: none;
+  }
+}

@@ -1,10 +1,23 @@
-import React from "react";
+export default function GlassPanel({
+  children,
+  variant = "primary",
+  className = "",
+  as: Element = "section",
+  ...props
+}) {
+  const variants = {
+    primary: "glass-primary",
+    secondary: "glass-secondary",
+    floating: "glass-floating",
+    solid: "surface-solid",
+  };
 
-export default function GlassPanel({ variant = "primary", children, className = "", ...props }) {
-  const variantClass = variant === "primary" ? "glass-primary" : variant === "secondary" ? "glass-secondary" : "glass-floating";
   return (
-    <div className={`${variantClass} ${className}`} {...props}>
+    <Element
+      className={`${variants[variant] || variants.primary} ${className}`}
+      {...props}
+    >
       {children}
-    </div>
+    </Element>
   );
 }

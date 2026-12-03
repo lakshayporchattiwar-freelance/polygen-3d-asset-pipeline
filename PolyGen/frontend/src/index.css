@@ -1,4 +1,6 @@
 @import "./styles/tokens.css";
+@import "./styles/globals.css";
+@import "./components/ui/ui.css";
 
 /* Base reset */
 *, *::before, *::after {

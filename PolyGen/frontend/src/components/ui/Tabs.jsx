@@ -1,6 +1,6 @@
 
 import React, { useRef, useState } from "react";
-import "./ui.css";
+
 
 const Tabs = ({ tabs = [] }) => {
   const [activeTab, setActiveTab] = useState(0);

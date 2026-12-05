@@ -13,7 +13,7 @@ from app.core.logging import job_id_var
 from app.pipeline import PipelineOrchestrator
 from app.pipeline.job_errors import JobError, JobErrorCode, map_exception
 from app.schemas.generation import JobStatus, QualityTier
-from app.services.file_handler import cleanup_job_dir, job_temp_dir
+from app.services.file_handler import cleanup_job_dir, job_temp_dir, store_asset
 from app.services.job_manager import job_manager
 
 logger = logging.getLogger("polygen.worker")
@@ -74,6 +74,12 @@ def _process_job(job_id: str) -> None:
                 ),
             )
             glb_path = orch.run(prompt, quality.value, job_id=job_id)
+
+            # Store asset permanently for download
+            try:
+                store_asset(job_id, glb_path)
+            except Exception as exc:
+                logger.warning("Failed to store asset for job %s: %s", job_id, exc)
 
             # Build result
             from app.schemas.generation import GenerationResult

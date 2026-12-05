@@ -14,6 +14,10 @@ logger = logging.getLogger("polygen.files")
 MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB
 MAX_TEMP_DIR_SIZE_BYTES = 200 * 1024 * 1024  # 200 MB per job
 
+# Permanent asset storage (local filesystem fallback when Supabase not configured)
+ASSETS_BASE_DIR = Path(__file__).parent.parent.parent / "assets"
+ASSETS_BASE_DIR.mkdir(parents=True, exist_ok=True)
+
 
 def job_temp_dir(job_id: str) -> Path:
     """Create and return a per-job temp directory with UUID-based path."""
@@ -74,3 +78,38 @@ def dir_size(path: Path) -> int:
             if f.is_file():
                 total += f.stat().st_size
     return total
+
+
+def asset_storage_dir(job_id: str) -> Path:
+    """Create and return a permanent asset storage directory for a job."""
+    base = ASSETS_BASE_DIR / job_id
+    base.mkdir(parents=True, exist_ok=True)
+    return base
+
+
+def store_asset(job_id: str, src_path: Path, filename: str = "model.glb") -> Path:
+    """Copy a generated asset to permanent storage. Returns the destination path."""
+    dst_dir = asset_storage_dir(job_id)
+    dst_path = dst_dir / filename
+    shutil.copy2(src_path, dst_path)
+    logger.info("Stored asset for job %s at %s", job_id, dst_path)
+    return dst_path
+
+
+def get_asset_path(job_id: str, filename: str = "model.glb") -> Optional[Path]:
+    """Get the path to a stored asset if it exists."""
+    path = ASSETS_BASE_DIR / job_id / filename
+    if path.exists():
+        return path
+    return None
+
+
+def remove_asset(job_id: str) -> None:
+    """Remove a job's permanent asset directory."""
+    base = ASSETS_BASE_DIR / job_id
+    if base.exists():
+        try:
+            shutil.rmtree(base)
+            logger.info("Removed asset storage for job %s", job_id)
+        except Exception as exc:
+            logger.warning("Failed to remove asset storage for job %s: %s", job_id, exc)

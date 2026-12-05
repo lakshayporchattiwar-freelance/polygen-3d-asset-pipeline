@@ -5,7 +5,7 @@ import uuid
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse
 
 from app.core.security import get_current_user_id
 from app.schemas.generation import (
@@ -13,6 +13,7 @@ from app.schemas.generation import (
     GenerationCreateResponse,
     JobStatusResponse,
 )
+from app.services.file_handler import get_asset_path
 from app.services.generation_service import generation_service
 
 router = APIRouter(prefix="/api/v1", tags=["generations"])
@@ -52,5 +53,14 @@ async def download_generation(
     user_id: str = Depends(get_current_user_id),
 ):
     generation_service.get_download_path(str(job_id), user_id)
-    # In production, return a signed URL redirect. For MVP, return placeholder.
-    raise HTTPException(status_code=501, detail="Download not yet implemented.")
+    
+    # Serve the GLB file from permanent storage
+    asset_path = get_asset_path(str(job_id))
+    if asset_path is None:
+        raise HTTPException(status_code=404, detail="Asset file not found.")
+    
+    return FileResponse(
+        path=asset_path,
+        media_type="model/gltf-binary",
+        filename=f"polygen-{job_id}.glb",
+    )

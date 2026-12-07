@@ -1,54 +1,113 @@
-import React, { useState, useCallback } from "react";
 
-export default function DownloadButton({ fileUrl, fileName = "asset.glb", disabled = false, onDownload }) {
-  const [state, setState] = useState("idle"); // idle, downloading, success, error
+import React, { useState, useCallback } from "react";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+
+export default function DownloadButton({
+  fileUrl,
+  fileName = "polygen-model.glb",
+  disabled = false,
+  onDownload,
+  modelObject = null,
+}) {
+  const [state, setState] = useState("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
   const handleDownload = useCallback(async () => {
-    if (!fileUrl || disabled || state === "downloading") return;
+    if ((!modelObject && !fileUrl) || disabled || state === "downloading") {
+      return;
+    }
 
     setState("downloading");
     setErrorMsg("");
 
+    let objectUrl = null;
+
     try {
-      const response = await fetch(fileUrl);
-      if (!response.ok) {
-        throw new Error(`Download failed: ${response.status}`);
+      let blob;
+
+      if (modelObject) {
+        // Export the currently loaded Three.js model as binary GLB.
+        const exporter = new GLTFExporter();
+
+        const glbData = await new Promise((resolve, reject) => {
+          exporter.parse(
+            modelObject,
+            resolve,
+            reject,
+            {
+              binary: true,
+              onlyVisible: true,
+              embedImages: true,
+            }
+          );
+        });
+
+        blob = new Blob([glbData], {
+          type: "model/gltf-binary",
+        });
+      } else {
+        // Fallback: download the generated model from the backend.
+        const response = await fetch(fileUrl);
+
+        if (!response.ok) {
+          throw new Error(`Download failed: ${response.status}`);
+        }
+
+        blob = await response.blob();
       }
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+
+      objectUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = fileName;
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
 
       setState("success");
-      if (onDownload) onDownload();
-      setTimeout(() => setState("idle"), 3000);
-    } catch (err) {
+
+      if (onDownload) {
+        onDownload();
+      }
+    } catch (error) {
+      console.error("Model export failed:", error);
+
       setState("error");
-      setErrorMsg(err?.message || "Download failed.");
+      setErrorMsg(
+        error?.message || "Unable to export the 3D model."
+      );
+    } finally {
+      if (objectUrl) {
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      }
     }
-  }, [fileUrl, fileName, disabled, state, onDownload]);
+  }, [modelObject, fileUrl, fileName, disabled, state, onDownload]);
 
   return (
     <div className="download-btn-container">
       <button
+        type="button"
         className={`download-btn ${state}`}
         onClick={handleDownload}
-        disabled={disabled || !fileUrl || state === "downloading"}
-        aria-label={`Download ${fileName}`}
+        disabled={
+          disabled ||
+          (!modelObject && !fileUrl) ||
+          state === "downloading"
+        }
+        aria-label={`Export ${fileName}`}
       >
-        {state === "downloading" && "Downloading..."}
-        {state === "success" && "✓ Downloaded"}
-        {state === "error" && "Retry Download"}
-        {state === "idle" && "↓ Download"}
+        {state === "downloading" && "Exporting..."}
+        {state === "success" && "Export Successful"}
+        {state === "error" && "Retry Export"}
+        {state === "idle" && "Download GLB"}
       </button>
+
       {state === "error" && errorMsg && (
-        <p className="download-error" role="alert">{errorMsg}</p>
+        <p className="download-error" role="alert">
+          {errorMsg}
+        </p>
       )}
     </div>
   );

@@ -1,12 +1,46 @@
-import React from "react";
+import "./AmbientBackground.css";
+
+const crystals = [
+  { className: "crystal crystal--one", shape: "diamond" },
+  { className: "crystal crystal--two", shape: "sphere" },
+  { className: "crystal crystal--three", shape: "diamond" },
+  { className: "crystal crystal--four", shape: "sphere" },
+  { className: "crystal crystal--five", shape: "diamond" },
+  { className: "crystal crystal--six", shape: "sphere" },
+  { className: "crystal crystal--seven", shape: "diamond" },
+];
 
 export default function AmbientBackground() {
   return (
-    <div className="ambient-bg" aria-hidden="true" style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: -1, overflow: "hidden" }}>
-      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 20% 50%, rgba(118,84,232,0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(54,191,209,0.06) 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, rgba(167,139,250,0.05) 0%, transparent 50%)" }} />
-      <div className="floating-shape" style={{ width: 200, height: 200, background: "radial-gradient(circle, #7654E8, transparent)", top: "10%", right: "5%", animation: "float 12s ease-in-out infinite" }} />
-      <div className="floating-shape" style={{ width: 150, height: 150, background: "radial-gradient(circle, #36BFD1, transparent)", bottom: "20%", left: "3%", animation: "float 15s ease-in-out 2s infinite" }} />
-      <div className="floating-shape" style={{ width: 120, height: 120, background: "radial-gradient(circle, #A78BFA, transparent)", top: "60%", right: "15%", animation: "float 10s ease-in-out 4s infinite" }} />
+    <div className="ambient-background" aria-hidden="true">
+      <div className="ambient-background__glow ambient-background__glow--left" />
+      <div className="ambient-background__glow ambient-background__glow--right" />
+
+      <svg
+        className="ambient-background__landscape"
+        viewBox="0 0 1440 500"
+        preserveAspectRatio="none"
+        focusable="false"
+      >
+        <path
+          d="M0 320 L120 190 L210 300 L310 155 L430 320 L540 220 L650 350 L0 500 Z"
+          fill="rgba(167,139,250,.09)"
+        />
+        <path
+          d="M1440 310 L1330 180 L1230 295 L1120 150 L1010 320 L900 230 L800 360 L1440 500 Z"
+          fill="rgba(54,191,209,.07)"
+        />
+      </svg>
+
+      <div className="ambient-background__ring ambient-background__ring--one" />
+      <div className="ambient-background__ring ambient-background__ring--two" />
+
+      {crystals.map((crystal) => (
+        <span
+          key={crystal.className}
+          className={`${crystal.className} ${crystal.shape}`}
+        />
+      ))}
     </div>
   );
 }

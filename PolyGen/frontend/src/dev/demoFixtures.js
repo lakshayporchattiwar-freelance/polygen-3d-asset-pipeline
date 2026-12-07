@@ -1,85 +1,99 @@
-// Dev-only demo fixtures (tree-shaken in production)
-export const demoFixtures = {
-  completed: {
-    job_id: "demo-job-1",
-    status: "completed",
-    progress: 100,
-    stage_message: "Done",
-    prompt: "A futuristic robotic dragon with violet metallic armor",
-    quality: "standard",
-    created_at: "2025-04-24T10:00:00Z",
-    started_at: "2025-04-24T10:00:05Z",
-    completed_at: "2025-04-24T10:00:30Z",
-    result: {
-      asset_id: "demo-asset-1",
-      file_format: "glb",
-      file_size_bytes: 2516582,
-      polygon_count: 48752,
-      vertex_count: 24376,
-      has_texture: true,
-      viewer_url: null,
-      viewer_url_expires_at: null,
-      download_url: null,
-    },
-    error: null,
-  },
-  processing: {
-    job_id: "demo-job-2",
-    status: "processing",
-    progress: 45,
-    stage_message: "Generating geometry",
-    prompt: "A medieval sword with engraved details",
-    quality: "standard",
-    created_at: "2025-04-24T11:00:00Z",
-    started_at: "2025-04-24T11:00:05Z",
-    completed_at: null,
-    result: null,
-    error: null,
-  },
-  queued: {
-    job_id: "demo-job-3",
-    status: "queued",
-    progress: 0,
-    stage_message: "Queued",
-    prompt: "A fantasy forest tree",
-    quality: "draft",
-    created_at: "2025-04-24T12:00:00Z",
-    started_at: null,
-    completed_at: null,
-    result: null,
-    error: null,
-  },
-  failed: {
-    job_id: "demo-job-4",
-    status: "failed",
-    progress: 0,
-    stage_message: "Failed",
-    prompt: "A detailed treasure chest",
-    quality: "standard",
-    created_at: "2025-04-24T13:00:00Z",
-    started_at: "2025-04-24T13:00:05Z",
-    completed_at: "2025-04-24T13:00:10Z",
-    result: null,
-    error: { code: "MODEL_INFERENCE_FAILED", message: "Generation failed due to GPU memory." },
-  },
-  empty: null,
+const createThumbnail = (title, colorA, colorB, glyph) => {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${colorA}"/>
+          <stop offset="100%" stop-color="${colorB}"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="220" rx="22" fill="url(#bg)"/>
+      <circle cx="160" cy="100" r="57" fill="white" opacity=".16"/>
+      <text x="160" y="122" text-anchor="middle"
+        font-size="65" fill="white">${glyph}</text>
+      <text x="160" y="190" text-anchor="middle"
+        font-family="Arial" font-size="15" fill="white">${title}</text>
+    </svg>`;
+
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 };
 
-export const sampleAssets = [
-  { id: "1", name: "Treasure Chest", date: "Apr 24, 2025", format: "GLB" },
-  { id: "2", name: "Fantasy Tree", date: "Apr 23, 2025", format: "GLB" },
-  { id: "3", name: "Knight Helmet", date: "Apr 22, 2025", format: "GLB" },
-  { id: "4", name: "Modern Chair", date: "Apr 21, 2025", format: "GLB" },
+const recentAssets = [
+  {
+    id: "demo-chest",
+    name: "Treasure Chest",
+    format: "GLB",
+    thumbnail: createThumbnail("Treasure Chest", "#7256D8", "#B9A4FF", "◇"),
+  },
+  {
+    id: "demo-tree",
+    name: "Fantasy Tree",
+    format: "GLB",
+    thumbnail: createThumbnail("Fantasy Tree", "#247E79", "#8ED8C2", "♧"),
+  },
+  {
+    id: "demo-helmet",
+    name: "Knight Helmet",
+    format: "GLB",
+    thumbnail: createThumbnail("Knight Helmet", "#59637D", "#B7C4D9", "♜"),
+  },
+  {
+    id: "demo-chair",
+    name: "Modern Chair",
+    format: "GLB",
+    thumbnail: createThumbnail("Modern Chair", "#D28A65", "#F1C7A2", "⌂"),
+  },
 ];
 
-export function useDemo() {
-  if (!import.meta.env.DEV) return null;
-  const params = new URLSearchParams(window.location.search);
-  const demo = params.get("demo");
-  if (!demo) return null;
-  return demoFixtures[demo] || null;
-}
+const baseModel = {
+  id: "demo-dragon",
+  name: "Dragon",
+  format: "GLB",
+  fileSize: "2.4 MB",
+  polygonCount: 48752,
+  dimensions: "1.8 × 1.6 × 1.7",
+  status: "completed",
+};
 
-export function isDemoMode() {
-  return import.meta.env.DEV && new URLSearchParams(window.location.search).has("demo");
-}
+const statusFixtures = {
+  completed: {
+    ...baseModel,
+    status: "completed",
+    progress: 100,
+    stageMessage: "Generation completed",
+  },
+  processing: {
+    ...baseModel,
+    status: "processing",
+    progress: 62,
+    stageMessage: "Optimizing geometry",
+  },
+  queued: {
+    ...baseModel,
+    status: "queued",
+    progress: 0,
+    stageMessage: "Waiting in queue",
+  },
+  failed: {
+    ...baseModel,
+    status: "failed",
+    progress: null,
+    stageMessage: "Demo generation failed",
+    error: {
+      code: "DEMO_ERROR",
+      message: "This is a sample failure state for interface preview.",
+    },
+  },
+};
+
+export const demoFixtures = import.meta.env.DEV
+  ? {
+      model: baseModel,
+      statuses: statusFixtures,
+      recentAssets,
+      empty: {
+        model: null,
+        recentAssets: [],
+      },
+    }
+  : null;

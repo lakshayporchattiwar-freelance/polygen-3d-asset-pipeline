@@ -1,49 +1,186 @@
-/* PolyGen Design Tokens — Phase 1 */
-/* Brand colors, glass surfaces, typography, spacing, motion */
+
+/* =========================================================
+   POLYGEN — DESIGN SYSTEM TOKENS
+   Phase 1: Foundation and Design System
+   Organization: Infotact Solutions
+   ========================================================= */
+
+/* =========================================================
+   1. BRAND COLORS
+   ========================================================= */
 
 :root {
-  /* Brand colors */
   --bg: #F7F8FC;
   --surface: #FFFFFF;
+  --surface-soft: #F4F1FF;
+
   --primary: #7654E8;
   --primary-dark: #5B3CC4;
   --lavender: #A78BFA;
   --lavender-light: #EDE9FE;
+
   --cyan: #36BFD1;
   --cyan-light: #E0F7FA;
+
   --text: #202033;
   --text-2: #626277;
   --text-3: #9CA3AF;
-  --border: #E8E7F0;
-  --success: #20B486;
-  --error: #EF4444;
-  --warning: #F59E0B;
+  --text-inverse: #FFFFFF;
 
-  /* Glass surfaces */
+  --border: #E8E7F0;
+  --border-strong: #D8D4E8;
+
+  /* Status colors */
+  --success: #20B486;
+  --success-bg: rgba(32, 180, 134, 0.14);
+
+  --error: #EF4444;
+  --error-bg: rgba(239, 68, 68, 0.12);
+
+  --warning: #F59E0B;
+  --warning-bg: rgba(245, 158, 11, 0.14);
+
+  --info: #4389E8;
+  --info-bg: rgba(67, 137, 232, 0.12);
+
+
+  /* =========================================================
+     2. GLASS SURFACES
+     ========================================================= */
+
   --glass-primary: rgba(255, 255, 255, 0.72);
   --glass-secondary: rgba(255, 255, 255, 0.55);
   --glass-floating: rgba(255, 255, 255, 0.85);
+  --glass-solid: #FFFFFF;
+
   --glass-border: rgba(232, 231, 240, 0.6);
   --glass-border-hover: rgba(118, 84, 232, 0.3);
   --glass-highlight: rgba(255, 255, 255, 0.9);
-  --glass-shadow: 0 8px 32px rgba(32, 32, 51, 0.08), 0 2px 8px rgba(32, 32, 51, 0.04);
-  --glass-shadow-hover: 0 12px 40px rgba(32, 32, 51, 0.12), 0 4px 12px rgba(32, 32, 51, 0.06);
+
+  --glass-shadow:
+    0 8px 32px rgba(32, 32, 51, 0.08),
+    0 2px 8px rgba(32, 32, 51, 0.04);
+
+  --glass-shadow-hover:
+    0 12px 40px rgba(32, 32, 51, 0.12),
+    0 4px 12px rgba(32, 32, 51, 0.06);
+
+  /* Glass blur */
   --glass-blur: 16px;
   --glass-blur-sm: 8px;
   --glass-blur-lite: 4px;
   --glass-saturation: 1.2;
 
-  /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #7654E8, #36BFD1);
-  --gradient-primary-hover: linear-gradient(135deg, #5B3CC4, #2A9FB0);
-  --gradient-hero: linear-gradient(135deg, #7654E8 0%, #A78BFA 50%, #36BFD1 100%);
-  --gradient-bg: radial-gradient(ellipse at 20% 50%, rgba(118, 84, 232, 0.08) 0%, transparent 50%),
-                 radial-gradient(ellipse at 80% 20%, rgba(54, 191, 209, 0.06) 0%, transparent 50%),
-                 radial-gradient(ellipse at 50% 80%, rgba(167, 139, 250, 0.05) 0%, transparent 50%);
+  /* Phase 1 blur aliases */
+  --blur-primary: 18px;
+  --blur-secondary: 10px;
+  --blur-floating: 14px;
+  --blur-lite: 5px;
 
-  /* Typography */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, monospace;
+
+  /* =========================================================
+     3. GRADIENTS
+     ========================================================= */
+
+  --gradient-primary: linear-gradient(
+    135deg,
+    #7654E8,
+    #36BFD1
+  );
+
+  --gradient-primary-hover: linear-gradient(
+    135deg,
+    #5B3CC4,
+    #2A9FB0
+  );
+
+  --gradient-hero: linear-gradient(
+    135deg,
+    #7654E8 0%,
+    #A78BFA 50%,
+    #36BFD1 100%
+  );
+
+  --gradient-bg:
+    radial-gradient(
+      ellipse at 20% 50%,
+      rgba(118, 84, 232, 0.08) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 80% 20%,
+      rgba(54, 191, 209, 0.06) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 50% 80%,
+      rgba(167, 139, 250, 0.05) 0%,
+      transparent 50%
+    );
+
+  /* Phase 1 reference gradients */
+  --grad-primary: linear-gradient(
+    110deg,
+    #7654E8 0%,
+    #6A65E9 50%,
+    #4F86EE 100%
+  );
+
+  --grad-heading: linear-gradient(
+    100deg,
+    #6A45E0,
+    #8F6DF0
+  );
+
+  --grad-page: linear-gradient(
+    135deg,
+    #F4F1FF 0%,
+    #E8E5FC 50%,
+    #D8D3F8 100%
+  );
+
+  --grad-soft: linear-gradient(
+    135deg,
+    rgba(167, 139, 250, 0.22),
+    rgba(54, 191, 209, 0.12)
+  );
+
+  --grad-viewer: linear-gradient(
+    145deg,
+    #E8E8FC 0%,
+    #D4D4F4 100%
+  );
+
+
+  /* =========================================================
+     4. TYPOGRAPHY
+     ========================================================= */
+
+  --font-sans:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+
+  --font-heading:
+    "Plus Jakarta Sans",
+    "Inter",
+    sans-serif;
+
+  --font-body: var(--font-sans);
+
+  --font-mono:
+    "SF Mono",
+    "Fira Code",
+    "Fira Mono",
+    Menlo,
+    Consolas,
+    monospace;
+
+  /* Standard font sizes */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -52,11 +189,50 @@
   --text-2xl: 1.5rem;
   --text-3xl: 1.875rem;
   --text-4xl: 2.25rem;
+
+  /* Fluid typography */
+  --text-fluid-sm: clamp(
+    0.8rem,
+    0.76rem + 0.15vw,
+    0.875rem
+  );
+
+  --text-fluid-base: clamp(
+    0.9rem,
+    0.86rem + 0.2vw,
+    1rem
+  );
+
+  --text-fluid-lg: clamp(
+    1rem,
+    0.95rem + 0.3vw,
+    1.125rem
+  );
+
+  --text-hero: clamp(
+    3rem,
+    4vw + 1rem,
+    4.625rem
+  );
+
+  /* Font weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* Line heights */
   --leading-tight: 1.2;
+  --leading-heading: 1.2;
   --leading-normal: 1.5;
   --leading-relaxed: 1.625;
 
-  /* Spacing */
+
+  /* =========================================================
+     5. SPACING
+     ========================================================= */
+
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -68,7 +244,16 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* Radii */
+  /* Additional spacing aliases */
+  --space-7: 1.75rem;
+  --space-9: 2.25rem;
+  --space-11: 3.5rem;
+
+
+  /* =========================================================
+     6. BORDER RADII
+     ========================================================= */
+
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -76,32 +261,170 @@
   --radius-2xl: 24px;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(32, 32, 51, 0.05);
-  --shadow-md: 0 4px 12px rgba(32, 32, 51, 0.08);
-  --shadow-lg: 0 8px 32px rgba(32, 32, 51, 0.1);
-  --shadow-glow: 0 0 20px rgba(118, 84, 232, 0.15);
+  /* Phase 1 aliases */
+  --r-panel: 28px;
+  --r-card: 20px;
+  --r-control: 16px;
+  --r-pill: 999px;
 
-  /* Motion */
+
+  /* =========================================================
+     7. SHADOWS
+     ========================================================= */
+
+  --shadow-sm:
+    0 1px 2px rgba(32, 32, 51, 0.05);
+
+  --shadow-md:
+    0 4px 12px rgba(32, 32, 51, 0.08);
+
+  --shadow-lg:
+    0 8px 32px rgba(32, 32, 51, 0.1);
+
+  --shadow-glow:
+    0 0 20px rgba(118, 84, 232, 0.15);
+
+  /* Main glass panel */
+  --shadow-panel:
+    0 20px 50px rgba(118, 84, 232, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+  /* Floating elements */
+  --shadow-floating:
+    0 12px 32px rgba(80, 65, 150, 0.16);
+
+  /* Secondary cards */
+  --shadow-card:
+    0 8px 24px rgba(60, 50, 120, 0.08);
+
+  /* Primary button glow */
+  --shadow-primary-glow:
+    0 0 18px rgba(118, 84, 232, 0.35),
+    0 6px 24px rgba(79, 134, 238, 0.20);
+
+
+  /* =========================================================
+     8. MOTION & TRANSITIONS
+     ========================================================= */
+
   --duration-fast: 150ms;
   --duration-normal: 250ms;
   --duration-slow: 400ms;
   --duration-entrance: 600ms;
+  --duration-ambient: 12s;
+
   --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Z-index */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --transition-fast:
+    all var(--duration-fast) var(--ease-default);
+
+  --transition-normal:
+    all var(--duration-normal) var(--ease-smooth);
+
+
+  /* =========================================================
+     9. Z-INDEX
+     ========================================================= */
+
+  --z-background: -1;
   --z-base: 0;
+  --z-content: 1;
   --z-dropdown: 10;
+  --z-sidebar: 10;
   --z-sticky: 20;
+  --z-header: 20;
+  --z-floating: 30;
+  --z-tooltip-layer: 40;
   --z-modal: 50;
   --z-toast: 100;
   --z-tooltip: 200;
 
-  /* Component sizes */
+
+  /* =========================================================
+     10. COMPONENT SIZES
+     ========================================================= */
+
   --nav-height: 52px;
+  --header-height: 66px;
+
   --sidebar-width: 90px;
+
   --viewer-min-height: 300px;
+
+  --button-height-sm: 34px;
+  --button-height-md: 42px;
+  --button-height-lg: 48px;
+
+  --input-height: 44px;
+  --icon-button-size: 38px;
+
+  --panel-padding: 22px;
+  --workspace-gap: 10px;
+
+  --container-max-width: 1600px;
+
+
+  /* =========================================================
+     11. PERFORMANCE TOKENS
+     ========================================================= */
+
+  --performance-blur: var(--blur-primary);
+  --performance-shadow: var(--shadow-panel);
+}
+
+
+/* =========================================================
+   12. LITE PERFORMANCE MODE
+   Activated by data-perf="lite" on html
+   ========================================================= */
+
+[data-perf="lite"] {
+  --glass-primary: rgba(255, 255, 255, 0.90);
+  --glass-secondary: rgba(255, 255, 255, 0.85);
+  --glass-floating: rgba(255, 255, 255, 0.95);
+
+  --glass-blur: var(--blur-lite);
+  --glass-blur-sm: var(--blur-lite);
+
+  --performance-blur: var(--blur-lite);
+  --performance-shadow: var(--shadow-card);
+}
+
+
+/* =========================================================
+   13. MOBILE PERFORMANCE OPTIMIZATION
+   ========================================================= */
+
+@media (max-width: 768px) {
+  :root {
+    --panel-padding: 16px;
+    --workspace-gap: 12px;
+
+    --glass-blur: var(--blur-lite);
+    --glass-blur-sm: var(--blur-lite);
+  }
+}
+
+
+/* =========================================================
+   14. REDUCED MOTION SUPPORT
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+    --duration-entrance: 0ms;
+    --duration-ambient: 0ms;
+
+    --transition-fast: none;
+    --transition-normal: none;
+  }
 }

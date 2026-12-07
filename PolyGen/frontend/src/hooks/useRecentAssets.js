@@ -1,5 +1,4 @@
-// src/hooks/useRecentAssets.js — device-local recent assets list
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 
 const STORAGE_KEY = "polygen_recent_assets";
 const MAX_ENTRIES = 12;
@@ -8,6 +7,7 @@ function safeGet(key) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return [];
+
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -20,6 +20,7 @@ function safeSet(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
     return true;
   } catch {
+    console.warn("Unable to save recent assets.");
     return false;
   }
 }
@@ -28,18 +29,37 @@ export function useRecentAssets() {
   const [assets, setAssets] = useState(() => safeGet(STORAGE_KEY));
 
   const addAsset = useCallback((entry) => {
-    setAssets((prev) => {
-      // Dedupe by jobId
-      const filtered = prev.filter((a) => a.jobId !== entry.jobId);
+    if (!entry?.jobId) {
+      console.warn("Cannot save an asset without a generation job ID.");
+      return;
+    }
+
+    setAssets((previous) => {
+      // Remove the old placeholder and prevent duplicate entries.
+      const filtered = previous.filter(
+        (asset) =>
+          asset.jobId !== entry.jobId &&
+          asset.assetId !== entry.assetId &&
+          !(
+            asset.title === "Generated asset (preview unavailable)" &&
+            asset.previewAvailable === false
+          )
+      );
+
       const next = [entry, ...filtered].slice(0, MAX_ENTRIES);
+
       safeSet(STORAGE_KEY, next);
+
       return next;
     });
   }, []);
 
   const removeAsset = useCallback((jobId) => {
-    setAssets((prev) => {
-      const next = prev.filter((a) => a.jobId !== jobId);
+    setAssets((previous) => {
+      const next = previous.filter(
+        (asset) => asset.jobId !== jobId
+      );
+
       safeSet(STORAGE_KEY, next);
       return next;
     });
@@ -51,14 +71,23 @@ export function useRecentAssets() {
   }, []);
 
   const updateThumbnail = useCallback((jobId, thumbnail) => {
-    setAssets((prev) => {
-      const next = prev.map((a) =>
-        a.jobId === jobId ? { ...a, thumbnail } : a
+    setAssets((previous) => {
+      const next = previous.map((asset) =>
+        asset.jobId === jobId
+          ? { ...asset, thumbnail }
+          : asset
       );
+
       safeSet(STORAGE_KEY, next);
       return next;
     });
   }, []);
 
-  return { assets, addAsset, removeAsset, clearAll, updateThumbnail };
+  return {
+    assets,
+    addAsset,
+    removeAsset,
+    clearAll,
+    updateThumbnail,
+  };
 }

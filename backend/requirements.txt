@@ -1,15 +1,25 @@
+
 # PolyGen backend dependencies
+
+# API and application
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
 pydantic>=2.8.0
 pydantic-settings>=2.4.0
 python-dotenv>=1.0.0
 
-# AI / 3D (install separately per model environment)
+# AI / 3D dependencies
+# Install model-specific dependencies separately based on hardware.
 # torch>=2.4.0
 # diffusers>=0.30.0
 # transformers>=4.40.0
-# trimesh>=4.4.0
+
+# Mesh processing and optimization
+trimesh>=4.4.0
+fast-simplification>=0.2.0
+rtree>=1.3.0
+
+# Optional alternative decimation engine
 # open3d>=0.18.0
 
 # Testing

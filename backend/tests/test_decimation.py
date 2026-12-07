@@ -101,3 +101,63 @@ def test_decimate_floor():
     # Target very low but floor should prevent over-collapse
     decimated, stats = decimate_mesh(mesh, target_faces=10, floor=50)
     assert len(decimated.faces) >= 50
+
+def _colored_large_sphere():
+    """Create a detailed sphere with varying vertex colors."""
+    mesh = _large_sphere()
+    colors = np.zeros((len(mesh.vertices), 4), dtype=np.uint8)
+
+    for i, vertex in enumerate(mesh.vertices):
+        colors[i] = [
+            int((vertex[0] + 1.0) * 127.5),
+            int((vertex[1] + 1.0) * 127.5),
+            int((vertex[2] + 1.0) * 127.5),
+            255,
+        ]
+
+    mesh.visual = trimesh.visual.ColorVisuals(
+        mesh=mesh,
+        vertex_colors=colors,
+    )
+    return mesh
+
+
+def test_decimate_preserves_vertex_colors():
+    mesh = _colored_large_sphere()
+    decimated, stats = decimate_mesh(mesh, target_faces=500)
+
+    assert isinstance(decimated.visual, trimesh.visual.ColorVisuals)
+    assert len(decimated.visual.vertex_colors) == len(decimated.vertices)
+    assert stats.has_texture_preserved is True
+
+
+def test_decimate_vertex_colors_are_not_uniform_default():
+    mesh = _colored_large_sphere()
+    decimated, stats = decimate_mesh(mesh, target_faces=500)
+
+    colors = np.asarray(decimated.visual.vertex_colors)
+
+    assert len(colors) == len(decimated.vertices)
+    assert np.unique(colors[:, :3], axis=0).shape[0] > 1
+
+
+def test_decimate_preserves_original_mesh_colors():
+    mesh = _colored_large_sphere()
+    original_colors = np.asarray(mesh.visual.vertex_colors).copy()
+
+    decimated, stats = decimate_mesh(mesh, target_faces=500)
+
+    np.testing.assert_array_equal(
+        mesh.visual.vertex_colors,
+        original_colors,
+    )
+    assert len(decimated.faces) < len(mesh.faces)
+
+
+def test_decimate_without_vertex_colors():
+    mesh = _large_sphere()
+    decimated, stats = decimate_mesh(mesh, target_faces=500)
+
+    assert len(decimated.faces) < len(mesh.faces)
+    assert stats.has_texture_preserved is False
+

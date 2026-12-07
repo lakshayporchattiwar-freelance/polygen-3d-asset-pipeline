@@ -1,11 +1,22 @@
-export default function IconTile({
+export default function IconButton({
   children,
+  label,
   className = "",
   ...props
 }) {
+  if (!label) {
+    console.warn("IconButton requires an accessible label.");
+  }
+
   return (
-    <span className={`ui-icon-tile ${className}`} {...props}>
+    <button
+      type="button"
+      className={`ui-icon-button ${className}`}
+      aria-label={label}
+      title={label}
+      {...props}
+    >
       {children}
-    </span>
+    </button>
   );
 }

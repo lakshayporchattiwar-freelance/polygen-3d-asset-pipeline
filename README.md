@@ -7,7 +7,7 @@ PolyGen is a generative 3D asset platform that transforms natural-language promp
 **Organization:** Infotact Solutions
 **Project:** Advanced Generative AI Engineering — Project 2
 **Domain:** Spatial Computing, Gaming & Generative 3D AI
-**Status:** Development (Week 4 — Integration & Polish)
+**Status:** Development (Week 4 Complete — Backend-Frontend Integration Done)
 
 ## 2. Architecture
 
@@ -75,7 +75,7 @@ polygen-3d-asset-pipeline/
   - Response: `{ "job_id": UUID, "status": "queued", "message": "..." }`
 - `GET /api/v1/generations/{job_id}` — Get job status
   - Response: `{ job_id, status, progress, stage_message, prompt, quality, created_at, started_at, completed_at, result, error }`
-- `GET /api/v1/generations/{job_id}/download` — Download GLB (501 not yet implemented)
+- `GET /api/v1/generations/{job_id}/download` — Download GLB (FileResponse, returns `model/gltf-binary`)
 
 ### Error Envelope
 ```json
@@ -200,7 +200,24 @@ GROQ_API_KEY=<groq_key>
 MODEL_NAME=stub  # or shap-e
 ```
 
-## 12. Known Limitations
+## 12. Recent Updates (Dec 2025)
+
+<<<<<<< HEAD
+=======
+### Backend-Frontend Integration Complete
+- **Download endpoint** (`GET /api/v1/generations/{job_id}/download`) now serves GLB files via `FileResponse` from permanent local storage
+- **Permanent asset storage** added in `file_handler.py` — generated GLBs stored in `backend/assets/{job_id}/model.glb`
+- **Worker updated** to call `store_asset()` after pipeline completion
+- **140 backend tests passing** (1 Open3D optional test skipped)
+- **Frontend integration** — `StudioPage` uses `useGeneration` hook with polling state machine matching backend API
+
+### End-to-End Flow
+```
+StudioPage → POST /api/v1/generations → Poll GET /api/v1/generations/{job_id} 
+→ GET /api/v1/generations/{job_id}/download (returns GLB)
+```
+
+## 13. Known Limitations
 
 1. **Download endpoint implemented** — returns GLB via FileResponse from permanent local storage
 2. No list/history endpoint — Recent Assets uses device-local localStorage
@@ -213,7 +230,7 @@ MODEL_NAME=stub  # or shap-e
 9. WebGL-unavailable fallback not tested
 10. Cross-browser testing not performed (Chrome only)
 
-## 13. Deployment
+## 14. Deployment
 
 ### Frontend — Vercel
 
@@ -249,7 +266,7 @@ MODEL_NAME=stub  # or shap-e
 5. Alert Contacts: Add your email/SMS
 6. Interval: 5 minutes
 
-## 14. Storage Footprint
+## 15. Storage Footprint
 
 - C: drive: 0 GB used by project (all artifacts on E:)
 - E: drive: ~4.5 GB (venv, HF cache, work dir)

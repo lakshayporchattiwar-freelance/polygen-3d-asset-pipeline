@@ -104,6 +104,11 @@ def get_asset_path(job_id: str, filename: str = "model.glb") -> Optional[Path]:
     return None
 
 
+def get_generated_asset_path(job_id: str, filename: str = "model.glb") -> Optional[Path]:
+    """Alias for get_asset_path — returns path to a generated GLB asset."""
+    return get_asset_path(job_id, filename)
+
+
 def remove_asset(job_id: str) -> None:
     """Remove a job's permanent asset directory."""
     base = ASSETS_BASE_DIR / job_id

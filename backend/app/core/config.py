@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     # CORS
     cors_allow_origins: str = Field(
-        default="http://localhost:5173", alias="CORS_ALLOW_ORIGINS"
+        default="http://localhost:5173,https://polygen-3d-asset-pipeline.vercel.app", alias="CORS_ALLOW_ORIGINS"
     )
 
     # Supabase (optional for MVP skeleton)

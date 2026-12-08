@@ -117,8 +117,7 @@ export default function StudioPage() {
     addAsset,
   } = useRecentAssets();
 
-  const modelUrl =
-    result?.viewer_url || "/models/sample/polygon-reduced-test.glb";
+  const modelUrl = result?.viewer_url || null;
 
   const [materialUrl] = useState(null);
 

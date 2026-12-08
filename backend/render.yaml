@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: polygen-backend
+    env: python
+    plan: free
+    region: oregon
+    buildCommand: "pip install -r requirements.txt && pip install torch diffusers transformers trimesh open3d xatlas scipy rtree fast-simplification"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: AUTH_MODE
+        value: disabled
+      - key: CORS_ALLOW_ORIGINS
+        value: https://polygen-frontend.vercel.app
+      - key: DEV_USER_ID
+        value: dev-user
+      - key: LOG_LEVEL
+        value: INFO
+      - key: MODEL_NAME
+        value: stub
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

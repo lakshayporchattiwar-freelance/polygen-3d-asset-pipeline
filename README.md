@@ -202,7 +202,7 @@ MODEL_NAME=stub  # or shap-e
 
 ## 12. Known Limitations
 
-1. Download endpoint returns 501 (not implemented) — needs signed URL generation
+1. **Download endpoint implemented** — returns GLB via FileResponse from permanent local storage
 2. No list/history endpoint — Recent Assets uses device-local localStorage
 3. No thumbnails — neutral icon placeholder used
 4. PBR materials use constant roughness/metallic (no derived maps)
@@ -213,7 +213,43 @@ MODEL_NAME=stub  # or shap-e
 9. WebGL-unavailable fallback not tested
 10. Cross-browser testing not performed (Chrome only)
 
-## 13. Storage Footprint
+## 13. Deployment
+
+### Frontend — Vercel
+
+1. Push code to GitHub (`main` branch)
+2. Go to [Vercel](https://vercel.com) → Add New Project → Import `polygen-3d-asset-pipeline`
+3. Root directory: `PolyGen/frontend`
+4. Build command: `npm run build`
+5. Output directory: `dist`
+6. Add environment variable: `VITE_API_BASE_URL=https://polygen-backend.onrender.com`
+7. Deploy → Frontend URL: `https://polygen-frontend.vercel.app`
+
+### Backend — Render
+
+1. Go to [Render](https://render.com) → New → Web Service
+2. Connect GitHub repo `polygen-3d-asset-pipeline`
+3. Root directory: `backend`
+4. Runtime: Python 3.11
+5. Build command: `pip install -r requirements.txt`
+6. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+7. Add environment variables from `backend/render.yaml`:
+   - `CORS_ALLOW_ORIGINS=https://polygen-frontend.vercel.app`
+   - `ENVIRONMENT=production`
+   - `MODEL_NAME=stub` (or `shap-e` for GPU rendering)
+   - Supabase/AI provider keys (optional)
+8. Deploy → Backend URL: `https://polygen-backend.onrender.com`
+
+### Uptime Robot Monitoring
+
+1. Go to [Uptime Robot](https://uptimerobot.com) → Add New Monitor
+2. Monitor Type: HTTP(s)
+3. URL: `https://polygen-backend.onrender.com/health`
+4. Friendly Name: `PolyGen Backend Health`
+5. Alert Contacts: Add your email/SMS
+6. Interval: 5 minutes
+
+## 14. Storage Footprint
 
 - C: drive: 0 GB used by project (all artifacts on E:)
 - E: drive: ~4.5 GB (venv, HF cache, work dir)

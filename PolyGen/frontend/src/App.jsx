@@ -6,7 +6,7 @@ import ModelPreviewPanel from "./components/ModelPreviewPanel";
 import ModelHistoryPanel from "./components/ModelHistoryPanel";
 import "./App.css";
 
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
 export default function App() {
   const [modelUrl, setModelUrl] = useState(null);
@@ -34,7 +34,11 @@ export default function App() {
 
   const saveHistory = useCallback((newHistory) => {
     setHistory(newHistory);
-    localStorage.setItem("polygen-history", JSON.stringify(newHistory));
+    try {
+      localStorage.setItem("polygen-history", JSON.stringify(newHistory));
+    } catch {
+      // localStorage may be unavailable in some environments
+    }
   }, []);
 
   const handleGenerate = useCallback(async (payload) => {
@@ -49,16 +53,16 @@ export default function App() {
       });
 
       const jobId = response.data.job_id;
-      setJobStatus({ ...jobStatus, jobId, status: "queued", progress: 0 });
+      setJobStatus((prev) => ({ ...prev, jobId, status: "queued", progress: 0 }));
 
       pollJobStatus(jobId, payload.prompt);
     } catch (err) {
       console.error("Generation failed:", err);
-      setGenerationError(err.response?.data?.error?.message || "Failed to start generation");
+      setGenerationError(err.response?.data?.error?.message || "Failed to start generation. Please check your connection.");
       setIsGenerating(false);
       setJobStatus(null);
     }
-  }, [jobStatus]);
+  }, []);
 
   const pollJobStatus = useCallback(async (jobId, prompt) => {
     try {
@@ -95,17 +99,17 @@ export default function App() {
         saveHistory([newModel, ...history]);
 
         setIsGenerating(false);
-        setJobStatus({ ...jobStatus, status: "completed" });
+        setJobStatus((prev) => ({ ...prev, status: "completed" }));
       } else if (job.status === "failed") {
         setGenerationError(job.error?.message || "Generation failed");
         setIsGenerating(false);
-        setJobStatus({ ...jobStatus, status: "failed" });
+        setJobStatus((prev) => ({ ...prev, status: "failed" }));
       } else {
         setTimeout(() => pollJobStatus(jobId, prompt), 1000);
       }
     } catch (err) {
       console.error("Polling failed:", err);
-      setGenerationError("Failed to check generation status");
+      setGenerationError("Failed to check generation status. Please try again.");
       setIsGenerating(false);
       setJobStatus(null);
     }

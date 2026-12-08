@@ -3,8 +3,10 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "./index.css";
 
-// Lazy-load route components
-const AppShell = lazy(() => import("./components/AppShell"));
+// Eagerly load AppShell (app shell must load immediately)
+import AppShell from "./components/AppShell";
+
+// Lazy-load only page components
 const StudioPage = lazy(() => import("./pages/StudioPage"));
 const AssetsPage = lazy(() => import("./pages/AssetsPage"));
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));

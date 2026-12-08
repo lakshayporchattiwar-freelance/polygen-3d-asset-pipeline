@@ -12,7 +12,7 @@ services:
       - key: AUTH_MODE
         value: disabled
       - key: CORS_ALLOW_ORIGINS
-        value: https://polygen-frontend.vercel.app
+        value: https://polygen-frontend.vercel.app,https://polygen-3d-asset-pipeline.vercel.app
       - key: DEV_USER_ID
         value: dev-user
       - key: LOG_LEVEL

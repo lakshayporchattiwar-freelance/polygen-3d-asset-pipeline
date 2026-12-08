@@ -92,6 +92,7 @@ def _process_job(job_id: str) -> None:
                 polygon_count=0,
                 vertex_count=0,
                 has_texture=False,
+                viewer_url=f"/api/v1/generations/{job_id}/download",
                 download_url=f"/api/v1/generations/{job_id}/download",
             )
             job_manager.set_result(job_id, result)

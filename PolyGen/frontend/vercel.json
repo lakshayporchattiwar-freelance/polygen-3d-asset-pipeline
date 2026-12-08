@@ -10,7 +10,7 @@
     }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "https://polygen-backend.onrender.com/api/$1" },
+    { "src": "/api/(.*)", "dest": "https://polygen-3d-asset-pipeline.onrender.com/api/$1" },
     { "src": "/models/(.*)", "dest": "/models/$1" },
     { "src": "/(.*\\.(js|css|png|jpg|jpeg|ico|svg|woff|woff2|ttf|eot|otf|json|webp|avif|glb|gltf|bin))$", "dest": "/$1" },
     { "src": "/(.*)", "dest": "/index.html", "status": 200 }

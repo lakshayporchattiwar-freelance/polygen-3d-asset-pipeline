@@ -252,10 +252,13 @@ StudioPage → POST /api/v1/generations → Poll GET /api/v1/generations/{job_id
 6. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 7. Add environment variables from `backend/render.yaml`:
    - `CORS_ALLOW_ORIGINS=https://polygen-frontend.vercel.app`
-   - `ENVIRONMENT=production`
+   - `ENVIRONMENT=development` (bypasses auth guard for MVP without Supabase)
    - `MODEL_NAME=stub` (or `shap-e` for GPU rendering)
-   - Supabase/AI provider keys (optional)
+   - Supabase/AI provider keys (optional, only needed if AUTH_MODE=enabled)
 8. Deploy → Backend URL: `https://polygen-backend.onrender.com`
+
+> **Note:** Production deployment requires `ENVIRONMENT=production`, `AUTH_MODE=enabled`,
+> and valid Supabase credentials. See `backend/app/core/config.py` `validate_auth_mode()`.
 
 ### Uptime Robot Monitoring
 

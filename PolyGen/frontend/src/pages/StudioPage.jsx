@@ -372,9 +372,9 @@ export default function StudioPage() {
   const hasModel = Boolean(modelUrl);
 
   const displayedFormat =
-    modelUrl.toLowerCase().includes(".obj")
+    modelUrl && modelUrl.toLowerCase().includes(".obj")
       ? "OBJ"
-      : modelUrl.toLowerCase().includes(".gltf")
+      : modelUrl && modelUrl.toLowerCase().includes(".gltf")
         ? "GLTF"
         : "GLB";
 

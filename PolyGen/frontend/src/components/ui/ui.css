@@ -419,3 +419,90 @@
     transition: none;
   }
 }
+/* =========================================================
+   PHASE 6 — LIQUID GLASS REFINEMENT
+   Performance-aware blur and readable fallback surfaces.
+   ========================================================= */
+
+/* Reliable opaque-enough surfaces when blur is unavailable. */
+
+.glass-primary {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.glass-secondary {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.glass-floating {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.surface-solid {
+  background: #ffffff;
+}
+
+/* Progressive glass enhancement using the performance tier. */
+
+@supports (backdrop-filter: blur(1px)) {
+  .glass-primary {
+    -webkit-backdrop-filter:
+      blur(var(--performance-blur, 18px))
+      saturate(145%);
+    backdrop-filter:
+      blur(var(--performance-blur, 18px))
+      saturate(145%);
+  }
+
+  .glass-secondary {
+    -webkit-backdrop-filter:
+      blur(var(--performance-blur, 18px))
+      saturate(135%);
+    backdrop-filter:
+      blur(var(--performance-blur, 18px))
+      saturate(135%);
+  }
+
+  .glass-floating {
+    -webkit-backdrop-filter:
+      blur(var(--performance-blur, 18px))
+      saturate(145%);
+    backdrop-filter:
+      blur(var(--performance-blur, 18px))
+      saturate(145%);
+  }
+}
+
+/* Lite mode reduces visual effects and rendering cost. */
+
+[data-perf="lite"] .glass-primary,
+[data-perf="lite"] .glass-secondary,
+[data-perf="lite"] .glass-floating {
+  box-shadow: var(--performance-shadow, var(--shadow-card));
+}
+
+/* Preserve keyboard accessibility. */
+
+.ui-button:focus-visible,
+.ui-icon-button:focus-visible,
+.ui-chip:focus-visible,
+.ui-tab:focus-visible,
+.tab-button:focus-visible {
+  outline: 2px solid var(--color-focus, #7654e8);
+  outline-offset: 3px;
+}
+
+/* Respect reduced-motion preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button,
+  .ui-tooltip__content,
+  .tab-button {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .ui-button__spinner {
+    animation: none !important;
+  }
+}

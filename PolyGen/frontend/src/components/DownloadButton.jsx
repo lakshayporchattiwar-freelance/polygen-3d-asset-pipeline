@@ -1,6 +1,26 @@
 
-import React, { useState, useCallback } from "react";
-import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import React, { useState, useCallback, useEffect, useRef } from "react";
+import "./DownloadButton.css";
+
+function getDownloadError(status) {
+  if (status === 401 || status === 403) {
+    return "You are not authorized to download this model. Please sign in again.";
+  }
+
+  if (status === 404) {
+    return "The generated file could not be found. It may have expired or been removed.";
+  }
+
+  if (status === 409) {
+    return "The model is not ready for download yet.";
+  }
+
+  if (status >= 500) {
+    return "The server could not prepare your file. Please try again.";
+  }
+
+  return `Download failed (${status}). Please try again.`;
+}
 
 export default function DownloadButton({
   fileUrl,
@@ -11,13 +31,22 @@ export default function DownloadButton({
 }) {
   const [state, setState] = useState("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const successTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (successTimerRef.current) {
+        window.clearTimeout(successTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleDownload = useCallback(async () => {
-    if ((!modelObject && !fileUrl) || disabled || state === "downloading") {
+    if (disabled || (!fileUrl && !modelObject) || state === "preparing") {
       return;
     }
 
-    setState("downloading");
+    setState("preparing");
     setErrorMsg("");
 
     let objectUrl = null;
@@ -25,8 +54,28 @@ export default function DownloadButton({
     try {
       let blob;
 
-      if (modelObject) {
-        // Export the currently loaded Three.js model as binary GLB.
+      // The backend file is preferred whenever a URL is supplied.
+      if (fileUrl) {
+        const response = await fetch(fileUrl, {
+          method: "GET",
+          credentials: "same-origin",
+        });
+
+        if (!response.ok) {
+          throw new Error(getDownloadError(response.status));
+        }
+
+        blob = await response.blob();
+
+        if (!blob || blob.size === 0) {
+          throw new Error("The downloaded file is empty. Please try again.");
+        }
+      } else if (modelObject) {
+        // Load GLTFExporter only when a local model export is requested.
+        const { GLTFExporter } = await import(
+          "three/addons/exporters/GLTFExporter.js"
+        );
+
         const exporter = new GLTFExporter();
 
         const glbData = await new Promise((resolve, reject) => {
@@ -46,14 +95,7 @@ export default function DownloadButton({
           type: "model/gltf-binary",
         });
       } else {
-        // Fallback: download the generated model from the backend.
-        const response = await fetch(fileUrl);
-
-        if (!response.ok) {
-          throw new Error(`Download failed: ${response.status}`);
-        }
-
-        blob = await response.blob();
+        throw new Error("No downloadable model is available.");
       }
 
       objectUrl = URL.createObjectURL(blob);
@@ -64,26 +106,31 @@ export default function DownloadButton({
 
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
+      link.remove();
 
       setState("success");
 
-      if (onDownload) {
+      if (typeof onDownload === "function") {
         onDownload();
       }
-    } catch (error) {
-      console.error("Model export failed:", error);
 
+      successTimerRef.current = window.setTimeout(() => {
+        setState("idle");
+      }, 2000);
+    } catch (error) {
+      console.error("Model download failed:", error);
       setState("error");
       setErrorMsg(
-        error?.message || "Unable to export the 3D model."
+        error?.message || "Unable to download the 3D model."
       );
     } finally {
       if (objectUrl) {
-        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
       }
     }
-  }, [modelObject, fileUrl, fileName, disabled, state, onDownload]);
+  }, [fileUrl, modelObject, fileName, disabled, state, onDownload]);
+
+  const isUnavailable = disabled || (!fileUrl && !modelObject);
 
   return (
     <div className="download-btn-container">
@@ -91,17 +138,28 @@ export default function DownloadButton({
         type="button"
         className={`download-btn ${state}`}
         onClick={handleDownload}
-        disabled={
-          disabled ||
-          (!modelObject && !fileUrl) ||
-          state === "downloading"
-        }
-        aria-label={`Export ${fileName}`}
+        disabled={isUnavailable || state === "preparing"}
+        aria-label={`Download ${fileName}`}
       >
-        {state === "downloading" && "Exporting..."}
-        {state === "success" && "Export Successful"}
-        {state === "error" && "Retry Export"}
-        {state === "idle" && "Download GLB"}
+        <span className="download-btn-icon" aria-hidden="true">
+          {state === "preparing"
+            ? "\u25F7"
+            : state === "success"
+              ? "\u2713"
+              : state === "error"
+                ? "\u21BB"
+                : "\u2193"}
+        </span>
+
+        <span>
+          {state === "preparing"
+            ? "Preparing Download..."
+            : state === "success"
+              ? "Download Started"
+              : state === "error"
+                ? "Retry Download"
+                : "Download GLB"}
+        </span>
       </button>
 
       {state === "error" && errorMsg && (

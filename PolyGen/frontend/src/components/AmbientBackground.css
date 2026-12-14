@@ -115,3 +115,89 @@
     animation: none;
   }
 }
+/* =========================================================
+   PHASE 6 — LIQUID AMBIENT BACKGROUND
+   ========================================================= */
+
+.ambient-background {
+  background:
+    radial-gradient(
+      ellipse at 12% 12%,
+      rgba(167, 139, 250, 0.17),
+      transparent 36%
+    ),
+    radial-gradient(
+      ellipse at 88% 18%,
+      rgba(54, 191, 209, 0.12),
+      transparent 34%
+    ),
+    linear-gradient(
+      135deg,
+      #f7f8fc 0%,
+      #f1effc 52%,
+      #f7f8fc 100%
+    );
+}
+
+.ambient-background__glow {
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ambient-background__ring {
+  pointer-events: none;
+  border-color: rgba(118, 84, 232, 0.15);
+}
+
+.crystal {
+  will-change: transform;
+  animation-duration: 14s;
+  animation-timing-function: ease-in-out;
+}
+
+/* Lite mode: keep decoration static and inexpensive. */
+
+[data-perf="lite"] .crystal {
+  animation: none !important;
+  will-change: auto;
+}
+
+[data-perf="lite"] .ambient-background__glow {
+  filter: none;
+  opacity: 0.10;
+}
+
+[data-perf="lite"] .ambient-background__ring {
+  opacity: 0.3;
+}
+
+/* Reduced motion always takes priority. */
+
+@media (prefers-reduced-motion: reduce) {
+  .crystal {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .ambient-background__glow,
+  .ambient-background__ring {
+    transform: none !important;
+  }
+}
+
+/* Smaller screens use simpler ambient effects. */
+
+@media (max-width: 767px) {
+  .ambient-background__glow {
+    width: 280px;
+    height: 280px;
+  }
+
+  .ambient-background__landscape {
+    height: 30%;
+  }
+
+  .crystal {
+    opacity: 0.35;
+  }
+}

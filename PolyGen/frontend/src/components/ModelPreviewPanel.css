@@ -1,78 +1,189 @@
 
-.model-preview-panel {
-  width: 100%;
-  padding: 24px;
-  box-sizing: border-box;
-  border: 1px solid #293449;
-  border-radius: 16px;
-  background: #0f172a;
-  color: #ffffff;
+import React, { useState, useCallback } from "react";
+import * as THREE from "three";
+import ModelViewer from "./ModelViewer";
+import ModelInfoPanel from "./ModelInfoPanel";
+import ModelDownloadButton from "./ModelDownloadButton";
+import "./ModelPreviewPanel.css";
+
+const ModelPreviewPanel = ({
+  modelUrl = "",
+  materialUrl = null,
+  modelName = "Generated Model",
+  format = "GLB",
+  fileSize = "Not available",
+  downloadFileName = "generated-asset.glb",
+  generationDate = null,
+  onLoad,
+  onRetry,
+  onDownload,
+  autoRotate = false,
+  showGrid = true,
+}) => {
+  const [modelMeta, setModelMeta] = useState({
+    dimensions: null,
+    triangleCount: null,
+    vertexCount: null,
+    meshCount: null,
+    materialCount: null,
+    hasTexture: null,
+    hasVertexColors: null,
+  });
+
+  const handleLoad = useCallback(
+    (object) => {
+      if (object) {
+        const box = new THREE.Box3().setFromObject(object);
+        const size = box.getSize(new THREE.Vector3());
+
+        const metadata = getModelMetadata(object);
+
+        setModelMeta({
+          dimensions: [size.x, size.y, size.z],
+          ...metadata,
+        });
+      }
+
+      if (onLoad) {
+        onLoad(object);
+      }
+    },
+    [onLoad]
+  );
+
+  return (
+    <section className="model-preview-panel glass">
+      <div className="model-preview-heading">
+        <div>
+          <h2>Model Preview</h2>
+          <p>Explore your generated 3D asset</p>
+        </div>
+
+        <span className="model-preview-status">
+          {modelUrl ? "Model Ready" : "Waiting for Model"}
+        </span>
+      </div>
+
+      <div className="model-preview-grid">
+        <div className="model-preview-viewer">
+          <ModelViewer
+            modelUrl={modelUrl}
+            materialUrl={materialUrl}
+            onLoad={handleLoad}
+            onRetry={onRetry}
+            autoRotate={autoRotate}
+            showGrid={showGrid}
+          />
+        </div>
+
+        <aside className="model-preview-information">
+          <ModelInfoPanel
+            modelName={modelName}
+            format={format}
+            fileSize={fileSize}
+            dimensions={modelMeta.dimensions}
+            triangleCount={modelMeta.triangleCount}
+            vertexCount={modelMeta.vertexCount}
+            meshCount={modelMeta.meshCount}
+            materialCount={modelMeta.materialCount}
+            hasTexture={modelMeta.hasTexture}
+            hasVertexColors={modelMeta.hasVertexColors}
+            generationDate={generationDate}
+          />
+
+          <ModelDownloadButton
+            fileUrl={modelUrl}
+            fileName={downloadFileName}
+            disabled={!modelUrl}
+            onDownload={onDownload}
+          />
+        </aside>
+      </div>
+    </section>
+  );
+};
+
+// Collect metadata from the actual loaded Three.js model.
+function getModelMetadata(object) {
+  let triangleCount = 0;
+  let vertexCount = 0;
+  let meshCount = 0;
+  let hasTexture = false;
+  let hasVertexColors = false;
+
+  const materials = new Set();
+
+  const textureProperties = [
+    "map",
+    "normalMap",
+    "roughnessMap",
+    "metalnessMap",
+    "aoMap",
+    "emissiveMap",
+    "bumpMap",
+    "displacementMap",
+    "alphaMap",
+    "lightMap",
+    "envMap",
+  ];
+
+  object.traverse((child) => {
+    if (!child.isMesh || !child.geometry) {
+      return;
+    }
+
+    meshCount += 1;
+
+    const geometry = child.geometry;
+    const position = geometry.attributes.position;
+
+    if (position) {
+      vertexCount += position.count;
+    }
+
+    if (geometry.index) {
+      triangleCount += geometry.index.count / 3;
+    } else if (position) {
+      triangleCount += position.count / 3;
+    }
+
+    if (geometry.attributes.color) {
+      hasVertexColors = true;
+    }
+
+    const meshMaterials = Array.isArray(child.material)
+      ? child.material
+      : [child.material];
+
+    meshMaterials.forEach((material) => {
+      if (!material) {
+        return;
+      }
+
+      materials.add(material);
+
+      if (material.vertexColors) {
+        hasVertexColors = true;
+      }
+
+      if (
+        textureProperties.some(
+          (property) => material[property]?.isTexture
+        )
+      ) {
+        hasTexture = true;
+      }
+    });
+  });
+
+  return {
+    triangleCount: Math.round(triangleCount),
+    vertexCount,
+    meshCount,
+    materialCount: materials.size,
+    hasTexture,
+    hasVertexColors,
+  };
 }
 
-.model-preview-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 22px;
-}
-
-.model-preview-heading h2 {
-  margin: 0 0 6px;
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.model-preview-heading p {
-  margin: 0;
-  color: #94a3b8;
-  font-size: 13px;
-}
-
-.model-preview-status {
-  padding: 7px 12px;
-  border: 1px solid #35435a;
-  border-radius: 20px;
-  background: #172235;
-  color: #aab6c8;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.model-preview-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.model-preview-viewer {
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 16px;
-}
-
-.model-preview-information {
-  min-width: 0;
-}
-
-@media (max-width: 800px) {
-  .model-preview-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 480px) {
-  .model-preview-panel {
-    padding: 15px;
-  }
-
-  .model-preview-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .model-preview-heading h2 {
-    font-size: 19px;
-  }
-}
+export default ModelPreviewPanel;

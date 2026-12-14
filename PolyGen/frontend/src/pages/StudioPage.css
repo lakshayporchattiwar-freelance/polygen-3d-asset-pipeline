@@ -120,7 +120,118 @@
     gap: 12px;
     padding: 12px;
   }
-  .info-panel {
-    grid-column: 1 / -1;
+}
+/* Phase 4: Balanced 3D viewer layout */
+.viewer-panel {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  height: 560px;
+  min-width: 0;
+}
+
+.viewer-canvas {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  position: relative;
+  overflow: hidden;
+}
+
+.viewer-canvas .model-viewer-container {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.viewer-canvas .model-canvas {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 767px) {
+  .viewer-panel {
+    height: 460px;
+  }
+}
+/* =========================================================
+   PHASE 6 — STUDIO LIQUID GLASS POLISH
+   ========================================================= */
+
+.hero-badge {
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow:
+    0 4px 16px rgba(80, 65, 150, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .hero-badge {
+    -webkit-backdrop-filter: blur(var(--performance-blur, 18px));
+    backdrop-filter: blur(var(--performance-blur, 18px));
+  }
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 16px 42px rgba(80, 65, 150, 0.10),
+    0 3px 10px rgba(32, 32, 51, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .glass-panel {
+    -webkit-backdrop-filter:
+      blur(var(--performance-blur, 18px)) saturate(140%);
+    backdrop-filter:
+      blur(var(--performance-blur, 18px)) saturate(140%);
+  }
+}
+
+/* Lite mode uses solid, readable panels. */
+
+[data-perf="lite"] .glass-panel {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-card);
+}
+
+[data-perf="lite"] .hero-badge {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+/* Respect system reduced-motion settings. */
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-page *,
+  .studio-page *::before,
+  .studio-page *::after {
+    scroll-behavior: auto;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Prevent narrow layouts from overflowing. */
+
+@media (max-width: 767px) {
+  .studio-workspace {
+    padding: 10px;
+    gap: 12px;
+  }
+
+  .glass-panel {
+    border-radius: 22px;
+  }
+
+  .hero-section {
+    padding: 20px 12px;
+  }
+
+  .hero-subtitle {
+    font-size: 15px;
   }
 }

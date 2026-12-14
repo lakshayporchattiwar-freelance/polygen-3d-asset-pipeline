@@ -1,5 +1,12 @@
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, {
+  lazy,
+  Suspense,
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+} from "react";
 
 import Hero from "../components/Hero";
 import PromptPanel from "../components/PromptPanel";
@@ -7,23 +14,20 @@ import StatusStepper from "../components/StatusStepper";
 import InspectorCard from "../components/InspectorCard";
 import DownloadButton from "../components/DownloadButton";
 import RecentAssetsPanel from "../components/RecentAssetsPanel";
-import ModelViewer from "../components/ModelViewer";
+
+// Load the heavy Three.js viewer only when this component is rendered.
+const ModelViewer = lazy(() => import("../components/ModelViewer"));
 
 import { computeModelMetrics } from "../utils/modelMetrics";
-
-import {
-  optimizeModelGeometry,
-  getVertexReductionPercentage,
-} from "../utils/geometryOptimizer";
-
-import { reduceModelPolygons } from "../utils/polygonReducer";
 
 import { useGeneration } from "../hooks/useGeneration";
 import { useRecentAssets } from "../hooks/useRecentAssets";
 
-import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { getDownloadUrl } from "../api/client";
 
 import "./StudioPage.css";
+
+const SAMPLE_MODEL_URL = "/models/sample/polygon-reduced-test.glb";
 
 const emptyModelMeta = {
   dimensions: null,
@@ -33,6 +37,8 @@ const emptyModelMeta = {
   materialCount: null,
   textureCount: null,
   hasTexture: false,
+  hasVertexColors: false,
+  vertexColorMeshCount: 0,
   polygonLevel: "Unknown",
   meshLevel: "Unknown",
   materialLevel: "Unknown",
@@ -42,13 +48,17 @@ const emptyModelMeta = {
 };
 
 // Export a Three.js object to a real GLB Blob.
-function exportModelBlob(object) {
-  return new Promise((resolve, reject) => {
-    if (!object) {
-      reject(new Error("No model available for export."));
-      return;
-    }
+// Load GLTFExporter only when an export is requested.
+async function exportModelBlob(object) {
+  if (!object) {
+    throw new Error("No model available for export.");
+  }
 
+  const { GLTFExporter } = await import(
+    "three/addons/exporters/GLTFExporter.js"
+  );
+
+  return new Promise((resolve, reject) => {
     const exporter = new GLTFExporter();
 
     exporter.parse(
@@ -98,6 +108,30 @@ function calculateReduction(before, after) {
   );
 }
 
+function ViewerLoadingFallback({
+  message = "Loading 3D viewer...",
+}) {
+  return (
+    <div
+      className="viewer-loading-fallback"
+      role="status"
+      aria-live="polite"
+      style={{
+        minHeight: "280px",
+        width: "100%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "12px",
+      }}
+    >
+      <div className="model-spinner" />
+      <p>{message}</p>
+    </div>
+  );
+}
+
 export default function StudioPage() {
   const {
     status,
@@ -115,14 +149,104 @@ export default function StudioPage() {
   const {
     assets,
     addAsset,
+    updateThumbnail,
   } = useRecentAssets();
 
-  const modelUrl = result?.viewer_url || null;
+  const pendingThumbnailRef = useRef(null);
+
+  // Defer the heavy 3D viewer until its panel approaches the viewport.
+  const viewerPanelRef = useRef(null);
+  const [shouldMountViewer, setShouldMountViewer] = useState(false);
+
+  useEffect(() => {
+    if (shouldMountViewer) return;
+
+    const panel = viewerPanelRef.current;
+
+    if (!panel) return;
+
+    // Fallback for browsers without IntersectionObserver.
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldMountViewer(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldMountViewer(true);
+          observer.disconnect();
+        }
+      },
+      {
+        rootMargin: "300px 0px",
+        threshold: 0,
+      }
+    );
+
+    observer.observe(panel);
+
+    return () => observer.disconnect();
+  }, [shouldMountViewer]);
+
+  const [currentPrompt, setCurrentPrompt] = useState("");
+
+  // Demo completed mode uses the existing sample GLB.
+  // Other demo states must not display a sample as a generated model.
+  const isCompletedDemo =
+    demoEnabled && demoMode === "completed";
+
+  const isNonCompletedDemo =
+    demoEnabled && demoMode !== "completed";
+
+  const modelUrl = isNonCompletedDemo
+    ? ""
+    : result?.viewer_url || SAMPLE_MODEL_URL;
 
   const [materialUrl] = useState(null);
 
   // Original model remains unchanged.
   const [modelObject, setModelObject] = useState(null);
+
+  // Persist a small canvas snapshot only for a real completed backend asset.
+  // Keep it pending if the asset-registration effect has not run yet.
+  const handleModelThumbnail = useCallback((thumbnail) => {
+    if (
+      !thumbnail ||
+      !jobId ||
+      status !== "completed" ||
+      !result?.asset_id ||
+      result?.demo ||
+      demoMode
+    ) {
+      return;
+    }
+
+    pendingThumbnailRef.current = { jobId, thumbnail };
+
+    if (assets.some((asset) => asset.jobId === jobId)) {
+      updateThumbnail(jobId, thumbnail);
+      pendingThumbnailRef.current = null;
+    }
+  }, [jobId, status, result, demoMode, assets, updateThumbnail]);
+
+  // Apply a thumbnail that arrived just before the asset was registered.
+  useEffect(() => {
+    const pending = pendingThumbnailRef.current;
+
+    if (
+      pending &&
+      pending.jobId === jobId &&
+      status === "completed" &&
+      result?.asset_id &&
+      !result?.demo &&
+      !demoMode &&
+      assets.some((asset) => asset.jobId === jobId)
+    ) {
+      updateThumbnail(jobId, pending.thumbnail);
+      pendingThumbnailRef.current = null;
+    }
+  }, [assets, jobId, status, result, demoMode, updateThumbnail]);
 
   // Duplicate vertex optimization.
   const [optimizationResult, setOptimizationResult] = useState(null);
@@ -144,13 +268,32 @@ export default function StudioPage() {
 
   const handleGenerate = useCallback(
     (payload) => {
+      setCurrentPrompt(payload.prompt || "");
       submit(payload.prompt, payload.quality);
     },
     [submit]
   );
 
+  // Clear stale model data whenever the displayed model URL changes.
+  useEffect(() => {
+    setModelObject(null);
+    setModelMeta(emptyModelMeta);
+
+    setOptimizationResult(null);
+    setOptimizationError("");
+    setIsOptimizing(false);
+
+    setPolygonResult(null);
+    setPolygonError("");
+    setIsPolygonReducing(false);
+
+    setSizeComparison(null);
+    setSizeError("");
+    setIsCalculatingSizes(false);
+  }, [modelUrl]);
+
   // Register the actual completed backend generation.
-  // The job ID is used for preview and download API requests.
+  // Demo models are never registered as real generated assets.
   useEffect(() => {
     if (
       status !== "completed" ||
@@ -163,7 +306,7 @@ export default function StudioPage() {
     }
 
     const promptText =
-      result.prompt || "Generated 3D model";
+      result.prompt || currentPrompt || "Generated 3D model";
 
     addAsset({
       jobId: jobId,
@@ -194,7 +337,7 @@ export default function StudioPage() {
         result.viewer_url || result.download_url
       ),
     });
-  }, [status, jobId, result, addAsset, demoMode]);
+  }, [status, jobId, result, addAsset, demoMode, currentPrompt]);
 
   // Preview a previously generated asset in Studio.
   const handlePreviewAsset = useCallback((asset) => {
@@ -236,6 +379,9 @@ export default function StudioPage() {
       textureCount: metrics.textureCount,
       hasTexture: metrics.hasTexture,
 
+      hasVertexColors: metrics.hasVertexColors,
+      vertexColorMeshCount: metrics.vertexColorMeshCount,
+
       polygonLevel: metrics.polygonLevel,
       meshLevel: metrics.meshLevel,
       materialLevel: metrics.materialLevel,
@@ -245,13 +391,17 @@ export default function StudioPage() {
     });
   }, []);
 
-  // Duplicate vertex optimization.
-  const handleOptimizeGeometry = useCallback(() => {
+  // Duplicate vertex optimization — loaded only when requested.
+  const handleOptimizeGeometry = useCallback(async () => {
     if (!modelObject || isOptimizing) return;
 
     try {
       setIsOptimizing(true);
       setOptimizationError("");
+
+      const { optimizeModelGeometry } = await import(
+        "../utils/geometryOptimizer"
+      );
 
       const result = optimizeModelGeometry(modelObject);
 
@@ -269,7 +419,7 @@ export default function StudioPage() {
     }
   }, [modelObject, isOptimizing]);
 
-  // Asynchronous polygon reduction.
+  // Polygon reduction — loaded only when requested.
   const handlePolygonReduction = useCallback(async () => {
     if (!modelObject || isPolygonReducing) return;
 
@@ -278,6 +428,10 @@ export default function StudioPage() {
       setPolygonError("");
       setPolygonResult(null);
 
+      const { reduceModelPolygons } = await import(
+        "../utils/polygonReducer"
+      );
+
       const result = await reduceModelPolygons(
         modelObject,
         reductionAmount / 100
@@ -285,7 +439,6 @@ export default function StudioPage() {
 
       setPolygonResult(result);
 
-      console.log("Polygon reduction completed:", result);
     } catch (err) {
       console.error("Polygon reduction failed:", err);
 
@@ -300,7 +453,6 @@ export default function StudioPage() {
   }, [modelObject, isPolygonReducing, reductionAmount]);
 
   // Measure actual original and optimized GLB file sizes.
-  // Polygon reduction takes priority over duplicate vertex optimization.
   useEffect(() => {
     const optimizedObject =
       polygonResult?.simplifiedObject ||
@@ -371,31 +523,74 @@ export default function StudioPage() {
 
   const hasModel = Boolean(modelUrl);
 
+  const normalizedModelUrl = modelUrl || "";
+
   const displayedFormat =
-    modelUrl && modelUrl.toLowerCase().includes(".obj")
+    normalizedModelUrl.toLowerCase().includes(".obj")
       ? "OBJ"
-      : modelUrl && modelUrl.toLowerCase().includes(".gltf")
+      : normalizedModelUrl.toLowerCase().includes(".gltf")
         ? "GLTF"
         : "GLB";
 
-  const vertexReduction = optimizationResult
-    ? getVertexReductionPercentage(
-        optimizationResult.before.vertices,
-        optimizationResult.after.vertices
-      )
-    : 0;
+  // Preserve the original two-decimal percentage calculation.
+  const vertexReduction =
+    optimizationResult && optimizationResult.before.vertices > 0
+      ? Number(
+          (
+            ((optimizationResult.before.vertices -
+              optimizationResult.after.vertices) /
+              optimizationResult.before.vertices) *
+            100
+          ).toFixed(2)
+        )
+      : 0;
 
-  // Polygon reduction takes priority for download.
+  const hasOptimizedModel = Boolean(
+    polygonResult?.simplifiedObject ||
+    optimizationResult?.optimizedObject
+  );
+
   const modelToDownload =
     polygonResult?.simplifiedObject ||
     optimizationResult?.optimizedObject ||
     modelObject;
 
-  const downloadFileName = polygonResult
-    ? "polygen-polygon-reduced-model.glb"
-    : optimizationResult
-      ? "polygen-optimized-model.glb"
-      : "polygen-model.glb";
+  const backendDownloadUrl =
+    !demoEnabled && status === "completed" && jobId
+      ? result?.download_url || getDownloadUrl(jobId)
+      : null;
+
+  const downloadFileUrl = hasOptimizedModel
+    ? null
+    : backendDownloadUrl;
+
+  const downloadModelObject = hasOptimizedModel
+    ? modelToDownload
+    : backendDownloadUrl
+      ? null
+      : modelToDownload;
+
+  const shortJobId = jobId?.slice(0, 8) || "model";
+
+  const downloadFileName = hasOptimizedModel
+    ? polygonResult?.simplifiedObject
+      ? `polygen-polygon-reduced-${shortJobId}.glb`
+      : `polygen-optimized-${shortJobId}.glb`
+    : `polygen-${shortJobId}.glb`;
+
+  const viewerStatus = isCompletedDemo
+    ? "DEMO MODEL"
+    : hasModel
+      ? "Model Loaded"
+      : "Waiting for Model";
+
+  const inspectorStatus = isCompletedDemo
+    ? "DEMO MODEL"
+    : demoEnabled
+      ? demoMode?.toUpperCase() || "DEMO"
+      : status === "idle"
+        ? "Sample Model"
+        : status;
 
   return (
     <div className="studio-page">
@@ -408,7 +603,6 @@ export default function StudioPage() {
       )}
 
       <div className="studio-workspace">
-
         {/* Prompt section */}
         <div className="glass-panel prompt-panel">
           <PromptPanel
@@ -419,33 +613,68 @@ export default function StudioPage() {
         </div>
 
         {/* 3D viewer section */}
-        <div className="glass-panel viewer-panel">
+        <div
+          className="glass-panel viewer-panel"
+          ref={viewerPanelRef}
+        >
           <div className="viewer-header">
             <span>3D Viewer</span>
 
             <span className="viewer-status-indicator">
-              {hasModel ? "Model Loaded" : "Waiting for Model"}
+              {viewerStatus}
             </span>
           </div>
 
           <div className="viewer-canvas">
-            <ModelViewer
-              modelUrl={modelUrl}
-              materialUrl={materialUrl}
-              onLoad={handleModelLoad}
-              autoRotate={false}
-              showGrid={true}
-            />
+            {shouldMountViewer ? (
+              <Suspense fallback={<ViewerLoadingFallback />}>
+                <ModelViewer
+                  modelUrl={modelUrl}
+                  materialUrl={materialUrl}
+                  jobId={jobId}
+                  isDemo={isCompletedDemo}
+                  onLoad={handleModelLoad}
+                  captureThumbnail={
+                    status === "completed" &&
+                    Boolean(result?.asset_id) &&
+                    !result?.demo &&
+                    !demoMode
+                  }
+                  onThumbnail={handleModelThumbnail}
+                  autoRotate={false}
+                  showGrid={true}
+                />
+              </Suspense>
+            ) : (
+              <ViewerLoadingFallback
+                message="3D viewer will load as you approach this panel."
+              />
+            )}
           </div>
         </div>
 
         {/* Model information and optimization */}
         <div className="glass-panel info-panel">
           <InspectorCard
-            title="Model Information"
-            status={status === "idle" ? "Sample Model" : status}
-            format={displayedFormat}
-            fileSize={sizeComparison?.originalBytes ?? null}
+            title={
+              result?.name ||
+              currentPrompt ||
+              assets.find((asset) => asset.jobId === jobId)?.title ||
+              "Model Information"
+            }
+            status={inspectorStatus}
+            format={
+              result?.file_format
+                ? result.file_format.toUpperCase()
+                : displayedFormat
+            }
+            fileSize={
+              isCompletedDemo
+                ? null
+                : result?.file_size_bytes ??
+                  assets.find((asset) => asset.jobId === jobId)?.fileSizeBytes ??
+                  null
+            }
             dimensions={modelMeta.dimensions}
             triangleCount={modelMeta.triangleCount}
             vertexCount={modelMeta.vertexCount}
@@ -453,7 +682,12 @@ export default function StudioPage() {
             materialCount={modelMeta.materialCount}
             textureCount={modelMeta.textureCount}
             hasTexture={modelMeta.hasTexture}
-            generationDate={result?.completed_at || null}
+            hasVertexColors={modelMeta.hasVertexColors}
+            generationDate={
+              isCompletedDemo
+                ? null
+                : result?.completed_at || null
+            }
             polygonLevel={modelMeta.polygonLevel}
             meshLevel={modelMeta.meshLevel}
             materialLevel={modelMeta.materialLevel}
@@ -463,7 +697,6 @@ export default function StudioPage() {
             isEmpty={!hasModel}
             isError={status === "failed"}
             errorMessage={error?.message}
-            onRetry={() => {}}
           />
 
           {/* Duplicate vertex optimization */}
@@ -848,10 +1081,10 @@ export default function StudioPage() {
           )}
 
           <DownloadButton
-            modelObject={modelToDownload}
-            fileUrl={null}
+            modelObject={downloadModelObject}
+            fileUrl={downloadFileUrl}
             fileName={downloadFileName}
-            disabled={!modelToDownload}
+            disabled={!downloadFileUrl && !downloadModelObject}
           />
         </div>
       </div>

@@ -1,331 +1,354 @@
 
-import React from "react";
-import {
-  formatFileSize,
-  formatDate,
-  formatNumber,
-  truncate,
-} from "../utils/formatters";
-import "./InspectorCard.css";
+.inspector-card {
+  width: 100%;
+  padding: 22px;
+  border: 1px solid #e8e7f0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 8px 28px rgba(55, 42, 105, 0.05);
+  color: #202033;
+  box-sizing: border-box;
+}
 
-export default function InspectorCard({
-  title = "No model yet",
-  status = null,
-  format = "—",
-  fileSize = null,
-  dimensions = null,
-  triangleCount = null,
-  vertexCount = null,
-  meshCount = null,
-  materialCount = null,
-  textureCount = null,
-  hasTexture = false,
-  generationDate = null,
-  isEmpty = false,
-  isError = false,
-  errorMessage = null,
-  onRetry = null,
+.inspector-header,
+.optimization-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
 
-  // Optimization properties
-  optimizationStatus = "Unknown",
-  polygonLevel = "Unknown",
-  meshLevel = "Unknown",
-  materialLevel = "Unknown",
-  textureLevel = "Unknown",
-  recommendations = [],
-}) {
-  const statusColors = {
-    completed: "success",
-    active: "processing",
-    submitting: "processing",
-    processing: "processing",
-    optimizing: "processing",
-    queued: "queued",
-    failed: "failed",
-  };
+.inspector-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: #8b82a8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
 
-  const statusLabels = {
-    completed: "Completed",
-    active: "Processing",
-    submitting: "Submitting",
-    processing: "Processing",
-    optimizing: "Optimizing",
-    queued: "Queued",
-    failed: "Failed",
-  };
+.inspector-header h3,
+.optimization-header h4 {
+  margin: 0;
+  color: #202033;
+  font-size: 18px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
 
-  const statusType = status
-    ? statusColors[status] || "queued"
-    : null;
+.inspector-title-group {
+  min-width: 0;
+}
 
-  const getLevelClass = (level) => {
-    const normalized = String(level || "unknown").toLowerCase();
+.inspector-title-group p,
+.inspector-empty-heading p {
+  margin: 6px 0 0;
+  color: #88869a;
+  font-size: 12px;
+}
 
-    if (normalized === "low") return "low";
-    if (normalized === "moderate") return "moderate";
-    if (normalized === "high") return "high";
+.inspector-placeholder-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #f1edff;
+  color: #7654e8;
+  font-weight: 800;
+}
 
-    return "unknown";
-  };
+.inspector-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 
-  const getOptimizationClass = (value) => {
-    const normalized = String(value || "unknown")
-      .toLowerCase()
-      .replace(/\s+/g, "-");
+.inspector-status-icon {
+  line-height: 1;
+}
 
-    if (normalized === "good") return "good";
-    if (normalized === "needs-review") return "needs-review";
-    if (normalized === "heavy") return "heavy";
+.inspector-status.success {
+  background: #e8f8f1;
+  color: #15976e;
+}
 
-    return "unknown";
-  };
+.inspector-status.processing {
+  background: #eeeaff;
+  color: #7654e8;
+}
 
-  if (isEmpty) {
-    return (
-      <section className="inspector-card">
-        <div className="inspector-header">
-          <div>
-            <span className="inspector-eyebrow">ASSET DETAILS</span>
-            <h3>Model Information</h3>
-          </div>
-          <span className="inspector-placeholder-icon">3D</span>
-        </div>
+.inspector-status.queued {
+  background: #f1f1f5;
+  color: #77758a;
+}
 
-        <div className="inspector-empty">
-          <div className="inspector-empty-icon">◇</div>
-          <h4>No model yet</h4>
-          <p>
-            Your generated model details will appear here once
-            generation is complete.
-          </p>
-        </div>
-      </section>
-    );
+.inspector-status.failed {
+  background: #fff0f0;
+  color: #d64b55;
+}
+
+.inspector-divider {
+  height: 1px;
+  margin: 18px 0;
+  background: #eeedf4;
+}
+
+.inspector-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.inspector-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  border-bottom: 1px solid #f1f0f5;
+}
+
+.inspector-row:last-child {
+  border-bottom: none;
+}
+
+.inspector-icon {
+  color: #8a75d8;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.inspector-label {
+  color: #77758a;
+  font-size: 12px;
+}
+
+.inspector-value {
+  max-width: 180px;
+  color: #29263c;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.inspector-empty-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.inspector-empty-heading h4 {
+  margin: 0;
+  color: #29263c;
+  font-size: 14px;
+}
+
+.inspector-skeleton-rows .inspector-skeleton {
+  display: block;
+  width: 58px;
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eeedf4, #f8f7fb, #eeedf4);
+  background-size: 200% 100%;
+  animation: inspector-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes inspector-skeleton-pulse {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.optimization-section {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #eeedf4;
+}
+
+.optimization-header {
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.optimization-status {
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.optimization-good,
+.level-low {
+  background: #e8f8f1;
+  color: #13845f;
+}
+
+.optimization-review,
+.level-moderate {
+  background: #fff5df;
+  color: #a56b0b;
+}
+
+.optimization-heavy,
+.level-high {
+  background: #fff0f0;
+  color: #d34c55;
+}
+
+.optimization-unknown,
+.level-unknown {
+  background: #f0eff5;
+  color: #77758a;
+}
+
+.complexity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.complexity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #eeedf4;
+  border-radius: 10px;
+  background: #fbfaff;
+  color: #55536b;
+  font-size: 12px;
+}
+
+.complexity-label {
+  min-width: 0;
+}
+
+.complexity-level {
+  min-width: 74px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.recommendations-panel {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #e9e3ff;
+  border-radius: 12px;
+  background: #f8f6ff;
+}
+
+.recommendations-panel h5 {
+  margin: 0 0 10px;
+  color: #5b3cc4;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.recommendations-panel ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.recommendations-panel li {
+  margin: 7px 0;
+  color: #55536b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.recommendations-panel p {
+  margin: 0;
+  color: #77758a;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.optimization-note {
+  margin: 12px 0 0;
+  color: #9693a5;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.inspector-error {
+  padding: 28px 12px;
+  text-align: center;
+}
+
+.inspector-error-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  background: #fff0f0;
+  color: #d64b55;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.inspector-error h4 {
+  margin: 0 0 7px;
+  color: #29263c;
+  font-size: 14px;
+}
+
+.inspector-error p {
+  max-width: 280px;
+  margin: 0 auto;
+  color: #88869a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.inspector-retry-btn {
+  margin-top: 14px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 9px;
+  background: #7654e8;
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.inspector-retry-btn:hover {
+  background: #5b3cc4;
+}
+
+@media (max-width: 480px) {
+  .inspector-card {
+    padding: 16px;
   }
 
-  if (isError) {
-    return (
-      <section className="inspector-card">
-        <div className="inspector-header">
-          <div>
-            <span className="inspector-eyebrow">ASSET DETAILS</span>
-            <h3>Model Information</h3>
-          </div>
-          <span className="inspector-status failed">Failed</span>
-        </div>
-
-        <div className="inspector-error">
-          <div className="inspector-error-icon">!</div>
-          <h4>Generation failed</h4>
-          <p>
-            {errorMessage || "Unable to generate your 3D model."}
-          </p>
-
-          {onRetry && (
-            <button
-              type="button"
-              className="inspector-retry-btn"
-              onClick={onRetry}
-            >
-              Try Again
-            </button>
-          )}
-        </div>
-      </section>
-    );
+  .inspector-header h3,
+  .optimization-header h4 {
+    font-size: 16px;
   }
 
-  const formattedDimensions = Array.isArray(dimensions)
-    ? dimensions
-        .map((value) => Number(value).toFixed(2))
-        .join(" × ") + " units"
-    : dimensions &&
-        typeof dimensions === "object" &&
-        ["x", "y", "z"].every(
-          (key) => dimensions[key] !== undefined
-        )
-      ? [dimensions.x, dimensions.y, dimensions.z]
-          .map((value) => Number(value).toFixed(2))
-          .join(" × ") + " units"
-      : "Not available";
+  .inspector-value {
+    max-width: 125px;
+    font-size: 11px;
+  }
 
-  const displayMetric = (value) =>
-    value !== null && value !== undefined
-      ? formatNumber(value)
-      : "Not available";
-
-  const details = [
-    {
-      icon: "FMT",
-      label: "File Format",
-      value: format || "—",
-    },
-    {
-      icon: "SIZE",
-      label: "File Size",
-      value: fileSize
-        ? formatFileSize(fileSize)
-        : "Not available",
-    },
-    {
-      icon: "DIM",
-      label: "Dimensions",
-      value: formattedDimensions,
-    },
-    {
-      icon: "TRI",
-      label: "Triangles",
-      value: displayMetric(triangleCount),
-    },
-    {
-      icon: "VTX",
-      label: "Vertices",
-      value: displayMetric(vertexCount),
-    },
-    {
-      icon: "MSH",
-      label: "Meshes",
-      value: displayMetric(meshCount),
-    },
-    {
-      icon: "MAT",
-      label: "Materials",
-      value: displayMetric(materialCount),
-    },
-    {
-      icon: "TEX",
-      label: "Textures",
-      value:
-        textureCount !== null && textureCount !== undefined
-          ? displayMetric(textureCount)
-          : hasTexture
-            ? "Available"
-            : "Not available",
-    },
-    {
-      icon: "DATE",
-      label: "Generated",
-      value: generationDate
-        ? formatDate(generationDate)
-        : "Not available",
-    },
-  ];
-
-  const complexityItems = [
-    { label: "Polygon Complexity", level: polygonLevel },
-    { label: "Mesh Complexity", level: meshLevel },
-    { label: "Material Complexity", level: materialLevel },
-    { label: "Texture Complexity", level: textureLevel },
-  ];
-
-  const safeRecommendations = Array.isArray(recommendations)
-    ? recommendations
-    : [];
-
-  return (
-    <section className="inspector-card">
-      <div className="inspector-header">
-        <div className="inspector-title-group">
-          <span className="inspector-eyebrow">ASSET DETAILS</span>
-          <h3 title={title}>{truncate(title, 25)}</h3>
-          <p>Technical information about your 3D asset</p>
-        </div>
-
-        {statusType && (
-          <span className={`inspector-status ${statusType}`}>
-            <span className="inspector-status-dot" />
-            {statusLabels[status] || status}
-          </span>
-        )}
-      </div>
-
-      <div className="inspector-divider" />
-
-      {/* Existing model information */}
-      <div className="inspector-rows">
-        {details.map((item) => (
-          <div className="inspector-row" key={item.label}>
-            <span className="inspector-icon" aria-hidden="true">
-              {item.icon}
-            </span>
-
-            <span className="inspector-label">
-              {item.label}
-            </span>
-
-            <strong
-              className="inspector-value"
-              title={String(item.value)}
-            >
-              {item.value}
-            </strong>
-          </div>
-        ))}
-      </div>
-
-      {/* Optimization Analysis */}
-      <div className="optimization-section">
-        <div className="optimization-header">
-          <div>
-            <span className="inspector-eyebrow">
-              MODEL QUALITY
-            </span>
-            <h4>Optimization Analysis</h4>
-          </div>
-
-          <span
-            className={`optimization-status ${getOptimizationClass(
-              optimizationStatus
-            )}`}
-          >
-            {optimizationStatus}
-          </span>
-        </div>
-
-        {/* Complexity levels */}
-        <div className="complexity-list">
-          {complexityItems.map((item) => (
-            <div
-              className="complexity-item"
-              key={item.label}
-            >
-              <span className="complexity-label">
-                {item.label}
-              </span>
-
-              <span
-                className={`complexity-level ${getLevelClass(
-                  item.level
-                )}`}
-              >
-                {item.level}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* Recommendations */}
-        <div className="recommendations-panel">
-          <h5>Optimization Recommendations</h5>
-
-          {safeRecommendations.length > 0 ? (
-            <ul className="recommendations-list">
-              {safeRecommendations.map((recommendation, index) => (
-                <li key={index}>{recommendation}</li>
-              ))}
-            </ul>
-          ) : (
-            <p>
-              No optimization recommendations are available yet.
-            </p>
-          )}
-        </div>
-
-        <p className="optimization-note">
-          Analysis is based on the current model inspection
-          thresholds.
-        </p>
-      </div>
-    </section>
-  );
+  .complexity-row {
+    font-size: 11px;
+  }
 }

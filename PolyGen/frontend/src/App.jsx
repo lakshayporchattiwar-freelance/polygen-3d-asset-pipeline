@@ -1,9 +1,12 @@
-import React, { useState, useEffect, useCallback } from "react";
-import apiClient from "./services/apiClient";
-import ModelViewer from "./components/ModelViewer";
-import PromptPanel from "./components/PromptPanel";
-import ModelPreviewPanel from "./components/ModelPreviewPanel";
-import ModelHistoryPanel from "./components/ModelHistoryPanel";
+
+import React from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import AppShell from "./components/AppShell";
+import StudioPage from "./pages/StudioPage";
+import AssetsPage from "./pages/AssetsPage";
+import ExplorePage from "./pages/ExplorePage";
+import ProfilePage from "./pages/ProfilePage";
+import RecoveryTest from "./pages/RecoveryTest";
 import "./App.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
@@ -127,92 +130,17 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>PolyGen</h1>
-        <p>Transforming Natural Language into Production-Ready 3D Assets</p>
-      </header>
-      <main className="app-main">
-        <div className="app-sidebar">
-          <PromptPanel
-            onGenerate={handleGenerate}
-            isGenerating={isGenerating}
-          />
-          {generationError && (
-            <div style={styles.errorBanner}>
-              {generationError}
-            </div>
-          )}
-          {jobStatus && (
-            <div style={styles.statusPanel}>
-              <div style={styles.statusLabel}>
-                {jobStatus.stage} {jobStatus.progress > 0 && `(${jobStatus.progress}%)`}
-              </div>
-              <div style={styles.progressBar}>
-                <div
-                  style={{
-                    ...styles.progressFill,
-                    width: `${Math.min(jobStatus.progress, 100)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          )}
-          <ModelHistoryPanel
-            models={history}
-            selectedModelId={selectedModelId}
-            onSelectModel={handleSelectModel}
-          />
-        </div>
-        <div className="app-viewer">
-          <ModelPreviewPanel
-            modelUrl={modelUrl}
-            modelName={modelName}
-            format="GLB"
-            fileSize={fileSize}
-            dimensions={dimensions}
-            polygonCount={polygonCount}
-            downloadFileName={downloadFileName}
-            disabled={!modelUrl}
-          />
-        </div>
-      </main>
-    </div>
+    <Routes>
+      {/* Temporary isolated model recovery test */}
+      <Route path="/recovery-test" element={<RecoveryTest />} />
+
+      <Route element={<AppShell />}>
+        <Route path="/" element={<Navigate to="/studio" replace />} />
+        <Route path="/studio" element={<StudioPage />} />
+        <Route path="/assets" element={<AssetsPage />} />
+        <Route path="/explore" element={<ExplorePage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+      </Route>
+    </Routes>
   );
 }
-
-const styles = {
-  errorBanner: {
-    margin: "16px 0",
-    padding: "12px",
-    border: "1px solid #fca5a5",
-    borderRadius: "8px",
-    background: "#7f1d1d",
-    color: "#fca5a5",
-    fontSize: "13px",
-  },
-  statusPanel: {
-    margin: "16px 0",
-    padding: "12px",
-    border: "1px solid #3b4960",
-    borderRadius: "8px",
-    background: "#0b1220",
-  },
-  statusLabel: {
-    fontSize: "12px",
-    color: "#aab6c8",
-    marginBottom: "8px",
-  },
-  progressBar: {
-    height: "6px",
-    background: "#1e293b",
-    borderRadius: "3px",
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-    background: "#6366f1",
-    borderRadius: "3px",
-    transition: "width 0.3s ease",
-  },
-};

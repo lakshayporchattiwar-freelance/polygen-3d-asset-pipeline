@@ -1,0 +1,60 @@
+
+.download-btn-container {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.download-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7654e8, #9a76f5);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(118, 84, 232, 0.2);
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.download-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(118, 84, 232, 0.2);
+}
+
+.download-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.download-btn.preparing {
+  cursor: wait;
+  opacity: 0.8;
+}
+
+.download-btn.success {
+  background: linear-gradient(135deg, #15976e, #22b58a);
+}
+
+.download-btn.error {
+  background: linear-gradient(135deg, #d64b55, #ec737b);
+}
+
+.download-btn-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.download-error {
+  margin: 9px 0 0;
+  color: #d64b55;
+  font-size: 12px;
+  line-height: 1.5;
+}

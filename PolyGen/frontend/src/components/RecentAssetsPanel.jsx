@@ -1,11 +1,8 @@
-
 import React, { useState } from "react";
-
 import {
   formatDate,
   formatFileSize,
 } from "../utils/formatters";
-
 import { getDownloadUrl } from "../api/client";
 
 export default function RecentAssetsPanel({
@@ -15,194 +12,131 @@ export default function RecentAssetsPanel({
   const [downloadingJobId, setDownloadingJobId] = useState(null);
   const [downloadError, setDownloadError] = useState("");
 
-  // Download the GLB belonging to the selected generation job.
   const handleDownload = async (asset) => {
-    if (!asset?.jobId || downloadingJobId !== null) {
-      return;
-    }
+    if (!asset?.jobId) return;
 
     setDownloadingJobId(asset.jobId);
     setDownloadError("");
 
-    let objectUrl = null;
-
     try {
-      const response = await fetch(
-        getDownloadUrl(asset.jobId)
-      );
+      const response = await fetch(getDownloadUrl(asset.jobId));
 
       if (!response.ok) {
-        throw new Error(
-          `Download failed with status ${response.status}`
-        );
+        throw new Error(`Download failed (${response.status})`);
       }
 
       const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
 
-      if (!blob.size) {
-        throw new Error(
-          "The downloaded model file is empty."
-        );
-      }
+      anchor.href = url;
+      anchor.download = `${(asset.title || "polygen-asset").replace(
+        /[^\w-]+/g,
+        "_"
+      )}.glb`;
 
-      objectUrl = URL.createObjectURL(blob);
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
 
-      const safeName = (asset.title || "polygen-model")
-        .replace(/[<>:"/\\|?*]/g, "-")
-        .replace(/\s+/g, "-")
-        .slice(0, 70);
-
-      const link = document.createElement("a");
-
-      link.href = objectUrl;
-      link.download = `${safeName}.glb`;
-
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     } catch (error) {
-      console.error(
-        "Recent asset download failed:",
-        error
-      );
-
       setDownloadError(
-        error?.message ||
-          "Unable to download this model."
+        error.message || "Unable to download asset."
       );
     } finally {
-      if (objectUrl) {
-        window.setTimeout(() => {
-          URL.revokeObjectURL(objectUrl);
-        }, 1000);
-      }
-
       setDownloadingJobId(null);
     }
   };
 
-  // Empty state.
-  if (assets.length === 0) {
-    return (
-      <div className="recent-assets glass-secondary">
-        <div className="recent-header">
-          <h3>Recent Assets</h3>
+  return (
+    <section className="recent-assets-panel">
+      <div className="recent-assets-heading">
+        <div>
+          <h2>Recent Assets</h2>
           <p>Your latest 3D creations</p>
         </div>
-
-        <div className="recent-empty">
-          <p>Your generated models will appear here.</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="recent-assets glass-secondary">
-      <div className="recent-header">
-        <h3>Recent Assets</h3>
-        <p>Your latest 3D creations</p>
       </div>
 
-      <div className="recent-cards">
-        {assets.map((asset) => (
-          <div
-            key={asset.jobId}
-            className="asset-card"
-          >
-            {/* Model thumbnail */}
-            <div className="asset-thumb">
-              {asset.thumbnail ? (
-                <img
-                  src={asset.thumbnail}
-                  alt={asset.title || "Generated 3D model"}
-                  loading="lazy"
-                />
-              ) : (
-                <div className="asset-thumb-placeholder">
-                  3D
-                </div>
-              )}
-            </div>
-
-            {/* Asset information */}
-            <div className="asset-info">
-              <span className="asset-name">
-                {asset.title || "Generated 3D model"}
-              </span>
-
-              <span className="asset-meta">
-                {formatDate(asset.createdAt)} ·{" "}
-                {asset.format || "GLB"}
-              </span>
-
-              {asset.fileSizeBytes != null && (
-                <span className="asset-meta">
-                  {formatFileSize(asset.fileSizeBytes)}
-                </span>
-              )}
-
-              {asset.vertexCount != null && (
-                <span className="asset-meta">
-                  {asset.vertexCount.toLocaleString()} vertices
-                </span>
-              )}
-
-              {asset.polygonCount != null && (
-                <span className="asset-meta">
-                  {asset.polygonCount.toLocaleString()} polygons
-                </span>
-              )}
-
-              <span className="asset-meta">
-                {asset.hasTexture
-                  ? "Textured model"
-                  : "No texture"}
-              </span>
-            </div>
-
-            {/* Preview and download actions */}
-            <div className="asset-actions">
+      {assets.length === 0 ? (
+        <p className="recent-assets-empty">
+          Your completed generations will appear here.
+        </p>
+      ) : (
+        <div className="recent-assets-list">
+          {assets.slice(0, 5).map((asset) => (
+            <article
+              className="recent-asset-item"
+              key={asset.jobId}
+            >
               <button
+                className="recent-asset-preview"
                 type="button"
-                className="asset-action-btn"
                 onClick={() => onPreview?.(asset)}
-                disabled={!asset.jobId}
-                aria-label={`Preview ${asset.title || "model"}`}
-                title="Preview in Studio"
+                aria-label={`Preview ${asset.title || "asset"}`}
               >
-                ↗
+                {asset.thumbnail ? (
+                  <img src={asset.thumbnail} alt="" />
+                ) : (
+                  <span aria-hidden="true">◇</span>
+                )}
               </button>
+
+              <div className="recent-asset-info">
+                <button
+                  className="recent-asset-title"
+                  type="button"
+                  onClick={() => onPreview?.(asset)}
+                >
+                  {asset.title ||
+                    asset.prompt ||
+                    "Generated 3D asset"}
+                </button>
+
+                <p>
+                  {formatDate(
+                    asset.createdAt || asset.completedAt
+                  )}
+                  {" · "}
+                  {formatFileSize(
+                    asset.fileSize || asset.sizeBytes
+                  )}
+                </p>
+
+                <p>
+                  {asset.vertexCount != null
+                    ? `${Number(
+                        asset.vertexCount
+                      ).toLocaleString()} vertices`
+                    : "Vertex count unavailable"}
+                  {" · "}
+                  {asset.polygonCount != null
+                    ? `${Number(
+                        asset.polygonCount
+                      ).toLocaleString()} polygons`
+                    : "Polygon count unavailable"}
+                </p>
+              </div>
 
               <button
+                className="recent-asset-download"
                 type="button"
-                className="asset-action-btn"
                 onClick={() => handleDownload(asset)}
-                disabled={
-                  !asset.jobId ||
-                  downloadingJobId !== null
-                }
-                aria-label={`Download ${asset.title || "model"}`}
-                title="Download GLB"
+                disabled={downloadingJobId === asset.jobId}
+                aria-label="Download asset"
               >
-                {downloadingJobId === asset.jobId
-                  ? "..."
-                  : "↓"}
+                {downloadingJobId === asset.jobId ? "…" : "↓"}
               </button>
-            </div>
-          </div>
-        ))}
-      </div>
+            </article>
+          ))}
+        </div>
+      )}
 
-      {/* Download error */}
       {downloadError && (
-        <p
-          className="download-error"
-          role="alert"
-        >
+        <p className="recent-assets-error" role="alert">
           {downloadError}
         </p>
       )}
-    </div>
+    </section>
   );
 }

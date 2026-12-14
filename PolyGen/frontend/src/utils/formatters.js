@@ -1,31 +1,67 @@
-// src/utils/formatters.js
 export function formatFileSize(bytes) {
-  if (bytes == null || isNaN(bytes)) return "—";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+  const value = Number(bytes);
 
-export function formatDate(isoString) {
-  if (!isoString) return "—";
-  try {
-    return new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(new Date(isoString));
-  } catch {
+  if (!Number.isFinite(value) || value < 0) {
     return "—";
   }
+
+  if (value === 0) {
+    return "0 B";
+  }
+
+  const units = ["B", "KB", "MB", "GB", "TB"];
+
+  const index = Math.min(
+    Math.floor(Math.log(value) / Math.log(1024)),
+    units.length - 1
+  );
+
+  return `${(value / 1024 ** index).toFixed(
+    index === 0 ? 0 : 2
+  )} ${units[index]}`;
 }
 
-export function formatNumber(n) {
-  if (n == null || isNaN(n)) return "—";
-  return new Intl.NumberFormat("en-US").format(n);
+export function formatDate(value) {
+  if (!value) {
+    return "—";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+
+  return date.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 }
 
-export function truncate(str, max = 24) {
-  if (!str) return "";
-  if (str.length <= max) return str;
-  return str.slice(0, max - 1) + "…";
+export function truncate(value, maxLength = 40) {
+  const text = String(value ?? "");
+
+  if (text.length <= maxLength) {
+    return text;
+  }
+
+  return `${text.slice(0, Math.max(0, maxLength - 1))}…`;
+}
+export function formatNumber(value) {
+  if (
+    value === null ||
+    value === undefined ||
+    value === ""
+  ) {
+    return "—";
+  }
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) {
+    return "—";
+  }
+
+  return number.toLocaleString();
 }

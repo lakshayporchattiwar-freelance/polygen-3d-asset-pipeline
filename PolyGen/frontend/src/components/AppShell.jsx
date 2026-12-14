@@ -5,7 +5,7 @@ import Sidebar from "./Sidebar";
 import PromoCard from "./PromoCard";
 import AmbientBackground from "./AmbientBackground";
 import FloatingActionButton from "./FloatingActionButton";
-import MobileNav from "./MobileNav";
+
 import { usePerfTier } from "../hooks/usePerfTier";
 
 const routeTitles = { "/studio": "Studio", "/assets": "My Assets", "/explore": "Explore", "/profile": "Profile" };
@@ -29,7 +29,7 @@ export default function AppShell() {
       <div className="side-rail"><Sidebar /><PromoCard /></div>
       <main id="main-content" className="app-content" tabIndex="-1"><Outlet /></main>
     </div>
-    <MobileNav />
+   
     <FloatingActionButton />
   </div>;
 }

@@ -7,7 +7,13 @@ export default function TopBar() {
   return (
     <header className="top-bar">
       <NavLink to="/studio" className="logo-pill" aria-label="PolyGen Studio home">
-        <img src="/brand/polygen-lockup-primary.svg" alt="PolyGen" className="brand-lockup" />
+        <img
+  src="/brand/polygen-lockup-primary.svg"
+  alt="PolyGen"
+  className="brand-lockup"
+  width="180"
+  height="40"
+/>
       </NavLink>
       <nav className="nav-pill" aria-label="Main navigation">
         {topNavItems.map((item) => (

@@ -1,5 +1,5 @@
 
-import * as THREE from "three";
+import { Box3, Vector3 } from "three";
 
 // Optimization thresholds used for initial model inspection.
 const LIMITS = {
@@ -38,6 +38,8 @@ export function computeModelMetrics(object) {
       materialCount: 0,
       textureCount: 0,
       hasTexture: false,
+      hasVertexColors: false,
+      vertexColorMeshCount: 0,
       polygonLevel: "Low",
       meshLevel: "Low",
       materialLevel: "Low",
@@ -50,6 +52,7 @@ export function computeModelMetrics(object) {
   let triangleCount = 0;
   let vertexCount = 0;
   let meshCount = 0;
+  let vertexColorMeshCount = 0;
 
   const materials = new Set();
   const textures = new Set();
@@ -74,6 +77,7 @@ export function computeModelMetrics(object) {
 
     const geometry = child.geometry;
     const position = geometry.attributes.position;
+    const color = geometry.attributes.color;
 
     if (position) {
       vertexCount += position.count;
@@ -83,6 +87,16 @@ export function computeModelMetrics(object) {
       triangleCount += Math.floor(geometry.index.count / 3);
     } else if (position) {
       triangleCount += Math.floor(position.count / 3);
+    }
+
+    // Detect RGB/RGBA vertex color attributes separately
+    // from image textures stored in material maps.
+    if (
+      color &&
+      color.count > 0 &&
+      color.itemSize >= 3
+    ) {
+      vertexColorMeshCount++;
     }
 
     const meshMaterials = Array.isArray(child.material)
@@ -105,8 +119,8 @@ export function computeModelMetrics(object) {
   });
 
   // Calculate model dimensions.
-  const boundingBox = new THREE.Box3().setFromObject(object);
-  const size = new THREE.Vector3();
+  const boundingBox = new Box3().setFromObject(object);
+  const size = new Vector3();
 
   if (!boundingBox.isEmpty()) {
     boundingBox.getSize(size);
@@ -206,8 +220,14 @@ export function computeModelMetrics(object) {
     vertexCount,
     meshCount,
     materialCount: materials.size,
+
+    // Actual image textures in material maps.
     textureCount: textures.size,
     hasTexture: textures.size > 0,
+
+    // Vertex colors are stored in geometry attributes.
+    hasVertexColors: vertexColorMeshCount > 0,
+    vertexColorMeshCount,
 
     polygonLevel,
     meshLevel,

@@ -7,7 +7,7 @@ PolyGen is a generative 3D asset platform that transforms natural-language promp
 **Organization:** Infotact Solutions
 **Project:** Advanced Generative AI Engineering — Project 2
 **Domain:** Spatial Computing, Gaming & Generative 3D AI
-**Status:** Development (Week 4 — Integration & Polish)
+**Status:** Development (Week 4 Complete — Backend-Frontend Integration Done)
 
 ## 2. Architecture
 
@@ -75,7 +75,7 @@ polygen-3d-asset-pipeline/
   - Response: `{ "job_id": UUID, "status": "queued", "message": "..." }`
 - `GET /api/v1/generations/{job_id}` — Get job status
   - Response: `{ job_id, status, progress, stage_message, prompt, quality, created_at, started_at, completed_at, result, error }`
-- `GET /api/v1/generations/{job_id}/download` — Download GLB (501 not yet implemented)
+- `GET /api/v1/generations/{job_id}/download` — Download GLB (FileResponse, returns `model/gltf-binary`)
 
 ### Error Envelope
 ```json
@@ -200,9 +200,26 @@ GROQ_API_KEY=<groq_key>
 MODEL_NAME=stub  # or shap-e
 ```
 
-## 12. Known Limitations
+## 12. Recent Updates (Dec 2025)
 
-1. Download endpoint returns 501 (not implemented) — needs signed URL generation
+<<<<<<< HEAD
+=======
+### Backend-Frontend Integration Complete
+- **Download endpoint** (`GET /api/v1/generations/{job_id}/download`) now serves GLB files via `FileResponse` from permanent local storage
+- **Permanent asset storage** added in `file_handler.py` — generated GLBs stored in `backend/assets/{job_id}/model.glb`
+- **Worker updated** to call `store_asset()` after pipeline completion
+- **140 backend tests passing** (1 Open3D optional test skipped)
+- **Frontend integration** — `StudioPage` uses `useGeneration` hook with polling state machine matching backend API
+
+### End-to-End Flow
+```
+StudioPage → POST /api/v1/generations → Poll GET /api/v1/generations/{job_id} 
+→ GET /api/v1/generations/{job_id}/download (returns GLB)
+```
+
+## 13. Known Limitations
+
+1. **Download endpoint implemented** — returns GLB via FileResponse from permanent local storage
 2. No list/history endpoint — Recent Assets uses device-local localStorage
 3. No thumbnails — neutral icon placeholder used
 4. PBR materials use constant roughness/metallic (no derived maps)
@@ -213,7 +230,46 @@ MODEL_NAME=stub  # or shap-e
 9. WebGL-unavailable fallback not tested
 10. Cross-browser testing not performed (Chrome only)
 
-## 13. Storage Footprint
+## 14. Deployment
+
+### Frontend — Vercel
+
+1. Push code to GitHub (`main` branch)
+2. Go to [Vercel](https://vercel.com) → Add New Project → Import `polygen-3d-asset-pipeline`
+3. Root directory: `PolyGen/frontend`
+4. Build command: `npm run build`
+5. Output directory: `dist`
+6. Add environment variable: `VITE_API_BASE_URL=https://polygen-backend.onrender.com`
+7. Deploy → Frontend URL: `https://polygen-frontend.vercel.app`
+
+### Backend — Render
+
+1. Go to [Render](https://render.com) → New → Web Service
+2. Connect GitHub repo `polygen-3d-asset-pipeline`
+3. Root directory: `backend`
+4. Runtime: Python 3.11
+5. Build command: `pip install -r requirements.txt`
+6. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+7. Add environment variables from `backend/render.yaml`:
+   - `CORS_ALLOW_ORIGINS=https://polygen-frontend.vercel.app`
+   - `ENVIRONMENT=development` (bypasses auth guard for MVP without Supabase)
+   - `MODEL_NAME=stub` (or `shap-e` for GPU rendering)
+   - Supabase/AI provider keys (optional, only needed if AUTH_MODE=enabled)
+8. Deploy → Backend URL: `https://polygen-backend.onrender.com`
+
+> **Note:** Production deployment requires `ENVIRONMENT=production`, `AUTH_MODE=enabled`,
+> and valid Supabase credentials. See `backend/app/core/config.py` `validate_auth_mode()`.
+
+### Uptime Robot Monitoring
+
+1. Go to [Uptime Robot](https://uptimerobot.com) → Add New Monitor
+2. Monitor Type: HTTP(s)
+3. URL: `https://polygen-backend.onrender.com/health`
+4. Friendly Name: `PolyGen Backend Health`
+5. Alert Contacts: Add your email/SMS
+6. Interval: 5 minutes
+
+## 15. Storage Footprint
 
 - C: drive: 0 GB used by project (all artifacts on E:)
 - E: drive: ~4.5 GB (venv, HF cache, work dir)

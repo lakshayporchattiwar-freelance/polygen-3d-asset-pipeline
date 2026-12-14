@@ -61,7 +61,7 @@ body {
    ========================================================= */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   font-synthesis: none;
   font-optical-sizing: auto;
@@ -469,4 +469,32 @@ textarea {
     box-shadow: none !important;
     text-shadow: none !important;
   }
+}
+/* =========================================================
+   PHASE 6 — DESIGN TOKEN COMPATIBILITY
+   Maps legacy component variables to the existing palette.
+   ========================================================= */
+
+:root {
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--text-2);
+  --color-text-muted: var(--text-3);
+
+  --color-primary: var(--primary);
+  --color-primary-light: var(--lavender);
+
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-focus: var(--primary);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+
+  --gradient-page: var(--grad-page);
+  --gradient-heading: var(--grad-heading);
+
+  --ease-standard: var(--ease-default);
 }
